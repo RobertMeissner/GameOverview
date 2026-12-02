@@ -1,0 +1,165 @@
+<div class="bookshelf-container">
+  <h2 class="section-title">Played Games</h2>
+  <p class="section-subtitle">Your bookshelf — pull a game out to look at it</p>
+
+  <div class="variant-tabs" role="tablist">
+    @for (v of variants; track v) {
+      <a
+        class="variant-tab"
+        [class.active]="variant() === v"
+        [routerLink]="['/shelf', v]"
+        role="tab"
+        [attr.aria-selected]="variant() === v"
+      >
+        {{ v | titlecase }}
+      </a>
+    }
+  </div>
+
+  @if (games().length === 0) {
+    <div class="empty-state">
+      <mat-icon>menu_book</mat-icon>
+      <h3>No played games yet</h3>
+      <p>Mark games as "Played" in the catalog to fill your shelf</p>
+    </div>
+  } @else {
+    @switch (variant()) {
+      @case ('spines') {
+        <div class="shelf-view spines-view">
+          @for (shelf of shelves(); track shelf.label) {
+            <section class="shelf">
+              <div class="shelf-books">
+                @for (game of shelf.games; track game.id) {
+                  <button
+                    type="button"
+                    class="book-spine"
+                    [class.selected]="selected()?.id === game.id"
+                    [style.--spine-hue]="spineHue(game.id)"
+                    [style.height.%]="spineHeight(game.rating)"
+                    [title]="game.name + ' — ' + game.rating + '/100'"
+                    (click)="select(game)"
+                  >
+                    <span class="spine-title">{{ game.name }}</span>
+                    <span class="spine-rating">{{ game.rating }}</span>
+                  </button>
+                }
+              </div>
+              <div class="shelf-plank"></div>
+              <span class="shelf-label">{{ shelf.label }} · {{ shelf.games.length }}</span>
+            </section>
+          }
+        </div>
+        @if (selected(); as game) {
+          <aside class="detail-drawer">
+            <button type="button" class="close-btn" (click)="closeDetail()" title="Put back">
+              <mat-icon>close</mat-icon>
+            </button>
+            <app-game-card
+              [game]="game"
+              [idPrefix]="'shelf-spine'"
+              (flagsChanged)="onFlagChange($event)"
+            />
+          </aside>
+        }
+      }
+      @case ('covers') {
+        <div class="shelf-view covers-view">
+          @for (shelf of shelves(); track shelf.label) {
+            <section class="shelf">
+              <div class="shelf-books">
+                @for (game of shelf.games; track game.id) {
+                  <button
+                    type="button"
+                    class="book-case"
+                    [class.selected]="selected()?.id === game.id"
+                    [title]="game.name + ' — ' + game.rating + '/100'"
+                    (click)="select(game)"
+                  >
+                    <img
+                      [src]="game.thumbnailUrl"
+                      [alt]="game.name"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
+                    />
+                    <span class="case-rating">{{ game.rating }}</span>
+                  </button>
+                }
+              </div>
+              <div class="shelf-plank"></div>
+              <span class="shelf-label">{{ shelf.label }} · {{ shelf.games.length }}</span>
+            </section>
+          }
+        </div>
+        @if (selected(); as game) {
+          <div class="modal-backdrop" (click)="closeDetail()">
+            <div class="modal-book" (click)="$event.stopPropagation()">
+              <button type="button" class="close-btn" (click)="closeDetail()" title="Put back">
+                <mat-icon>close</mat-icon>
+              </button>
+              <app-game-card
+                [game]="game"
+                [idPrefix]="'shelf-cover'"
+                (flagsChanged)="onFlagChange($event)"
+              />
+            </div>
+          </div>
+        }
+      }
+      @case ('rails') {
+        <div class="shelf-view rails-view">
+          @for (shelf of shelves(); track shelf.label) {
+            <section class="rail-section">
+              <div class="rail-header">
+                <span class="shelf-label">{{ shelf.label }} · {{ shelf.games.length }}</span>
+                <div class="rail-nav">
+                  <button type="button" class="rail-btn" (click)="rail.scrollBy({ left: -480 })">
+                    <mat-icon>chevron_left</mat-icon>
+                  </button>
+                  <button type="button" class="rail-btn" (click)="rail.scrollBy({ left: 480 })">
+                    <mat-icon>chevron_right</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <div class="rail" #rail>
+                @for (game of shelf.games; track game.id) {
+                  <button
+                    type="button"
+                    class="rail-book"
+                    [class.selected]="selected()?.id === game.id"
+                    [style.--spine-hue]="spineHue(game.id)"
+                    [title]="game.name + ' — ' + game.rating + '/100'"
+                    (click)="select(game)"
+                  >
+                    <img
+                      [src]="game.thumbnailUrl"
+                      [alt]="game.name"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
+                    />
+                    <span class="rail-title">{{ game.name }}</span>
+                    <span class="rail-rating">{{ game.rating }}/100</span>
+                  </button>
+                }
+                <div class="bookend"></div>
+              </div>
+            </section>
+          }
+        </div>
+        @if (selected(); as game) {
+          <aside class="detail-drawer">
+            <button type="button" class="close-btn" (click)="closeDetail()" title="Put back">
+              <mat-icon>close</mat-icon>
+            </button>
+            <app-game-card
+              [game]="game"
+              [idPrefix]="'shelf-rail'"
+              (flagsChanged)="onFlagChange($event)"
+            />
+          </aside>
+        }
+      }
+    }
+  }
+</div>
