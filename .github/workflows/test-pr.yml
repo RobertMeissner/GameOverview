@@ -4,6 +4,8 @@ on:
   pull_request:
     branches:
       - main
+      # stacked vibe/* task branches, so every PR in a stack gets CI before it retargets to main
+      - 'vibe/**'
   workflow_dispatch:
 
 jobs:
@@ -69,8 +71,11 @@ jobs:
         working-directory: apps/api
 
     steps:
+      # fetch-depth: 0 so the 'origin/main' ref exists — Spotless ratchetFrom needs it
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Java 25
         uses: actions/setup-java@v5
