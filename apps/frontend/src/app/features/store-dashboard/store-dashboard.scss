@@ -75,7 +75,10 @@
   align-items: center;
   gap: 1rem;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.3s ease;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    background 0.3s ease;
 
   &:hover {
     transform: translateY(-2px);
@@ -350,7 +353,9 @@
       background: var(--bg-secondary);
       color: var(--text-primary);
       resize: vertical;
-      transition: background 0.3s ease, border-color 0.3s ease;
+      transition:
+        background 0.3s ease,
+        border-color 0.3s ease;
 
       &:focus {
         outline: none;

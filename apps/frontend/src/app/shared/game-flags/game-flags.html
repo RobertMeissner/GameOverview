@@ -1,0 +1,20 @@
+<div class="game-flags">
+  <mat-checkbox
+    [id]="idPrefix() + '-played'"
+    [(ngModel)]="game().markedAsPlayed"
+    (ngModelChange)="onChange(game())"
+    >Played</mat-checkbox
+  >
+  <mat-checkbox
+    [id]="idPrefix() + '-hide'"
+    [(ngModel)]="game().markedAsHidden"
+    (ngModelChange)="onChange(game())"
+    >Hide</mat-checkbox
+  >
+  <mat-checkbox
+    [id]="idPrefix() + '-later'"
+    [(ngModel)]="game().markedForLater"
+    (ngModelChange)="onChange(game())"
+    >For Later</mat-checkbox
+  >
+</div>

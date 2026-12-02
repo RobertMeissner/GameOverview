@@ -31,7 +31,7 @@ export interface ProviderInfo {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EnrichmentService {
   private apiUrl = 'http://localhost:8080/enrichment';

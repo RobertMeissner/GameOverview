@@ -1,11 +1,24 @@
-.main-content {
-  margin-left: 280px;
+.layout-container {
+  height: 100vh;
+}
+
+.app-sidenav {
+  width: 264px;
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
+
+  &.collapsed {
+    width: 76px;
+  }
+}
+
+.layout-content {
   padding: 2rem;
   min-height: 100vh;
   background: var(--bg-body);
-  transition: margin-left 0.3s ease, background 0.3s ease;
-
-  &.sidebar-collapsed {
-    margin-left: 60px;
-  }
+  transition: background 0.3s ease;
 }

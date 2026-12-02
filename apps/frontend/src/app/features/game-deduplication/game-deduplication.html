@@ -3,24 +3,24 @@
 
   <!-- Mode Switch -->
   <div class="mode-switch mb-3">
-    <div class="btn-group" role="group">
+    <div mat-button role="group">
       <button
         type="button"
-        class="btn"
+        mat-button
         [class.btn-primary]="mode() === 'catalog'"
         [class.btn-outline-primary]="mode() !== 'catalog'"
         (click)="setMode('catalog')"
       >
-        <i class="bi bi-database"></i> Catalog (All Games)
+        <mat-icon>database</mat-icon> Catalog (All Games)
       </button>
       <button
         type="button"
-        class="btn"
+        mat-button
         [class.btn-primary]="mode() === 'collection'"
         [class.btn-outline-primary]="mode() !== 'collection'"
         (click)="setMode('collection')"
       >
-        <i class="bi bi-collection"></i> My Collection
+        <mat-icon>collections</mat-icon> My Collection
       </button>
     </div>
   </div>
@@ -30,49 +30,36 @@
     <div class="filter-section mb-3">
       <div class="filter-row">
         <span class="filter-label me-3">Match Types:</span>
-        <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            id="filter-name"
-            [ngModel]="showNameMatches()"
-            (ngModelChange)="showNameMatches.set($event)"
-          />
-          <label class="form-check-label" for="filter-name">Name Similarity</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            id="filter-steam"
-            [ngModel]="showSteamIdMatches()"
-            (ngModelChange)="showSteamIdMatches.set($event)"
-          />
-          <label class="form-check-label" for="filter-steam">Steam App ID</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            id="filter-gog"
-            [ngModel]="showGogIdMatches()"
-            (ngModelChange)="showGogIdMatches.set($event)"
-          />
-          <label class="form-check-label" for="filter-gog">GoG ID</label>
-        </div>
+        <mat-checkbox
+          id="filter-name"
+          [ngModel]="showNameMatches()"
+          (ngModelChange)="showNameMatches.set($event)"
+          >Name Similarity</mat-checkbox
+        >
+        <mat-checkbox
+          id="filter-steam"
+          [ngModel]="showSteamIdMatches()"
+          (ngModelChange)="showSteamIdMatches.set($event)"
+          >Steam App ID</mat-checkbox
+        >
+        <mat-checkbox
+          id="filter-gog"
+          [ngModel]="showGogIdMatches()"
+          (ngModelChange)="showGogIdMatches.set($event)"
+          >GoG ID</mat-checkbox
+        >
       </div>
 
       <div class="threshold-row">
         <span class="filter-label me-3">Name Similarity Threshold:</span>
-        <input
-          type="range"
-          class="form-range threshold-slider"
+        <mat-slider
           min="0.5"
           max="1"
           step="0.05"
           [ngModel]="nameSimilarityThreshold()"
           (ngModelChange)="onThresholdChange($event)"
-        />
+          ><input matSliderThumb class="threshold-slider"
+        /></mat-slider>
         <span class="threshold-value"
           >{{ nameSimilarityThreshold() * 100 | number: '1.0-0' }}%</span
         >
@@ -82,25 +69,24 @@
 
   <div class="actions-row mb-3">
     <button
-      class="btn btn-sm btn-outline-primary"
+      mat-stroked-button
+      color="primary"
       (click)="refreshDuplicates()"
       [disabled]="loading() || merging()"
     >
-      <i class="bi bi-arrow-clockwise"></i> Refresh
+      <mat-icon>refresh</mat-icon> Refresh
     </button>
     @if (mode() === 'catalog' && catalogDuplicates().length > 0) {
       <button
-        class="btn btn-sm btn-danger"
+        mat-raised-button
+        color="warn"
         (click)="autoMergeAll()"
         [disabled]="loading() || merging()"
       >
         @if (merging()) {
-          <i class="bi bi-hourglass-split"></i> Merging...
+          <mat-icon>hourglass_top</mat-icon> Merging...
         } @else {
-          <i class="bi bi-lightning-charge"></i> Auto-Merge All ({{
-            catalogDuplicates().length
-          }}
-          groups)
+          <mat-icon>bolt</mat-icon> Auto-Merge All ({{ catalogDuplicates().length }} groups)
         }
       </button>
     }
@@ -115,24 +101,24 @@
 
   @if (autoMergeResult()) {
     <div
-      class="alert"
-      [class.alert-success]="!autoMergeResult()!.startsWith('Error')"
-      [class.alert-danger]="autoMergeResult()!.startsWith('Error')"
+      class="banner"
+      [class.banner-success]="!autoMergeResult()!.startsWith('Error')"
+      [class.banner-error]="autoMergeResult()!.startsWith('Error')"
     >
       {{ autoMergeResult() }}
-      <button type="button" class="btn-close" (click)="autoMergeResult.set(null)"></button>
+      <button type="button" mat-button (click)="autoMergeResult.set(null)"></button>
     </div>
   }
 
   @if (loading()) {
-    <div class="loading-state"><i class="bi bi-hourglass-split"></i> Loading games...</div>
+    <div class="loading-state"><mat-icon>hourglass_top</mat-icon> Loading games...</div>
   }
 
   <!-- CATALOG MODE -->
   @if (mode() === 'catalog' && !loading()) {
     @if (catalogDuplicates().length === 0) {
       <div class="empty-state">
-        <i class="bi bi-check-circle"></i>
+        <mat-icon>check_circle</mat-icon>
         <p>No duplicate canonical games found. Your catalog is clean!</p>
       </div>
     }
@@ -143,8 +129,8 @@
         <div class="merge-modal" (click)="$event.stopPropagation()">
           <div class="merge-modal-header">
             <h3>Merge Catalog Games</h3>
-            <button class="btn-close" (click)="cancelCatalogMerge()">
-              <i class="bi bi-x-lg"></i>
+            <button mat-button (click)="cancelCatalogMerge()">
+              <mat-icon>close</mat-icon>
             </button>
           </div>
 
@@ -162,8 +148,7 @@
                   (click)="selectTargetCatalogGame(game)"
                 >
                   <div class="merge-game-radio">
-                    <input
-                      type="radio"
+                    <mat-radio-button
                       [id]="'target-' + game.id"
                       [checked]="targetCatalogGame()?.id === game.id"
                       (change)="selectTargetCatalogGame(game)"
@@ -179,11 +164,11 @@
                     <div class="merge-game-name">{{ game.name }}</div>
                     <div class="merge-game-details">
                       <span class="rating-badge">
-                        <i class="bi bi-trophy"></i> {{ game.rating | number: '1.0-0' }}%
+                        <mat-icon>trophy</mat-icon> {{ game.rating | number: '1.0-0' }}%
                       </span>
                       @if (game.steamAppId) {
                         <span class="store-badge steam">
-                          <i class="bi bi-steam"></i> {{ game.steamAppId }}
+                          <mat-icon>sports_esports</mat-icon> {{ game.steamAppId }}
                         </span>
                       }
                       @if (game.gogId) {
@@ -206,9 +191,9 @@
                     </div>
                   </div>
                   @if (targetCatalogGame()?.id === game.id) {
-                    <div class="target-badge"><i class="bi bi-check-circle-fill"></i> Keep</div>
+                    <div class="target-badge"><mat-icon>check_circle</mat-icon> Keep</div>
                   } @else {
-                    <div class="delete-badge"><i class="bi bi-trash"></i> Delete</div>
+                    <div class="delete-badge"><mat-icon>delete</mat-icon> Delete</div>
                   }
                 </div>
               }
@@ -216,18 +201,19 @@
           </div>
 
           <div class="merge-modal-footer">
-            <button class="btn btn-secondary" (click)="cancelCatalogMerge()" [disabled]="merging()">
+            <button mat-stroked-button (click)="cancelCatalogMerge()" [disabled]="merging()">
               Cancel
             </button>
             <button
-              class="btn btn-danger"
+              mat-raised-button
+              color="warn"
               (click)="confirmCatalogMerge()"
               [disabled]="merging() || !targetCatalogGame()"
             >
               @if (merging()) {
-                <i class="bi bi-hourglass-split"></i> Merging...
+                <mat-icon>hourglass_top</mat-icon> Merging...
               } @else {
-                <i class="bi bi-arrows-collapse"></i> Merge Games
+                <mat-icon>merge</mat-icon> Merge Games
               }
             </button>
           </div>
@@ -244,8 +230,8 @@
               <span class="group-count-badge">{{ group.games.length }} games</span>
               <span class="match-badge badge-name">Identical name: "{{ group.name }}"</span>
             </div>
-            <button class="btn btn-sm btn-primary" (click)="selectCatalogGroup(group)">
-              <i class="bi bi-arrows-collapse"></i> Merge
+            <button mat-raised-button color="primary" (click)="selectCatalogGroup(group)">
+              <mat-icon>merge</mat-icon> Merge
             </button>
           </div>
 
@@ -262,11 +248,11 @@
                   <div class="game-name">{{ game.name }}</div>
                   <div class="game-meta">
                     <span class="rating">
-                      <i class="bi bi-trophy"></i> {{ game.rating | number: '1.0-0' }}%
+                      <mat-icon>trophy</mat-icon> {{ game.rating | number: '1.0-0' }}%
                     </span>
                     @if (game.steamAppId) {
                       <span class="steam-id">
-                        <i class="bi bi-steam"></i> {{ game.steamAppId }}
+                        <mat-icon>sports_esports</mat-icon> {{ game.steamAppId }}
                       </span>
                     }
                     @if (game.gogId) {
@@ -294,7 +280,7 @@
   @if (mode() === 'collection' && !loading()) {
     @if (filteredGroups().length === 0) {
       <div class="empty-state">
-        <i class="bi bi-check-circle"></i>
+        <mat-icon>check_circle</mat-icon>
         <p>No duplicate games found in your collection with current settings.</p>
       </div>
     }
@@ -305,8 +291,8 @@
         <div class="merge-modal" (click)="$event.stopPropagation()">
           <div class="merge-modal-header">
             <h3>Merge Games</h3>
-            <button class="btn-close" (click)="cancelMerge()">
-              <i class="bi bi-x-lg"></i>
+            <button mat-button (click)="cancelMerge()">
+              <mat-icon>close</mat-icon>
             </button>
           </div>
 
@@ -323,8 +309,7 @@
                   (click)="selectTargetGame(game)"
                 >
                   <div class="merge-game-radio">
-                    <input
-                      type="radio"
+                    <mat-radio-button
                       [id]="'target-' + game.id"
                       [checked]="targetGame()?.id === game.id"
                       (change)="selectTargetGame(game)"
@@ -332,21 +317,21 @@
                   </div>
                   <img
                     [src]="game.thumbnailUrl"
+                    decoding="async"
+                    (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                     [alt]="game.name"
                     class="merge-thumbnail"
-                    (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                     loading="lazy"
-                    decoding="async"
                   />
                   <div class="merge-game-info">
                     <div class="merge-game-name">{{ game.name }}</div>
                     <div class="merge-game-details">
                       <span class="rating-badge">
-                        <i class="bi bi-trophy"></i> {{ game.rating }}
+                        <mat-icon>trophy</mat-icon> {{ game.rating }}
                       </span>
                       @if (game.steamAppId) {
                         <span class="store-badge steam">
-                          <i class="bi bi-steam"></i> {{ game.steamAppId }}
+                          <mat-icon>sports_esports</mat-icon> {{ game.steamAppId }}
                         </span>
                       }
                       @if (game.gogId) {
@@ -366,9 +351,9 @@
                     </div>
                   </div>
                   @if (targetGame()?.id === game.id) {
-                    <div class="target-badge"><i class="bi bi-check-circle-fill"></i> Keep</div>
+                    <div class="target-badge"><mat-icon>check_circle</mat-icon> Keep</div>
                   } @else {
-                    <div class="delete-badge"><i class="bi bi-trash"></i> Delete</div>
+                    <div class="delete-badge"><mat-icon>delete</mat-icon> Delete</div>
                   }
                 </div>
               }
@@ -376,18 +361,19 @@
           </div>
 
           <div class="merge-modal-footer">
-            <button class="btn btn-secondary" (click)="cancelMerge()" [disabled]="merging()">
+            <button mat-stroked-button (click)="cancelMerge()" [disabled]="merging()">
               Cancel
             </button>
             <button
-              class="btn btn-danger"
+              mat-raised-button
+              color="warn"
               (click)="confirmMerge()"
               [disabled]="merging() || !targetGame()"
             >
               @if (merging()) {
-                <i class="bi bi-hourglass-split"></i> Merging...
+                <mat-icon>hourglass_top</mat-icon> Merging...
               } @else {
-                <i class="bi bi-arrows-collapse"></i> Merge Games
+                <mat-icon>merge</mat-icon> Merge Games
               }
             </button>
           </div>
@@ -408,8 +394,8 @@
                 }
               </div>
             </div>
-            <button class="btn btn-sm btn-primary" (click)="selectGroup(group)">
-              <i class="bi bi-arrows-collapse"></i> Merge
+            <button mat-raised-button color="primary" (click)="selectGroup(group)">
+              <mat-icon>merge</mat-icon> Merge
             </button>
           </div>
 
@@ -418,19 +404,19 @@
               <div class="game-card">
                 <img
                   [src]="game.thumbnailUrl"
+                  decoding="async"
+                  (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                   [alt]="game.name"
                   class="game-thumbnail"
-                  (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                   loading="lazy"
-                  decoding="async"
                 />
                 <div class="game-info">
                   <div class="game-name">{{ game.name }}</div>
                   <div class="game-meta">
-                    <span class="rating"> <i class="bi bi-trophy"></i> {{ game.rating }} </span>
+                    <span class="rating"> <mat-icon>trophy</mat-icon> {{ game.rating }} </span>
                     @if (game.steamAppId) {
                       <span class="steam-id">
-                        <i class="bi bi-steam"></i> {{ game.steamAppId }}
+                        <mat-icon>sports_esports</mat-icon> {{ game.steamAppId }}
                       </span>
                     }
                     @if (game.gogId) {

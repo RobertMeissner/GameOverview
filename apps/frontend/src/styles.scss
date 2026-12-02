@@ -1,28 +1,83 @@
-@use "bootstrap/dist/css/bootstrap.min.css";
-@use "bootstrap-icons/font/bootstrap-icons";
+@use 'sass:map';
+@use '@angular/material' as mat;
 
-// Theme CSS Variables
+// Vibrant custom primary palette: electric violet ramp with hot pink/magenta mid-tones
+$vibrant-primary: map.deep-merge(
+  mat.$violet-palette,
+  (
+    30: #6d28d9,
+    40: #7c3aed,
+    50: #a21caf,
+    60: #c026d3,
+    70: #d946ef,
+    80: #e879f9,
+    90: #f0abfc,
+  )
+);
+
+$light-theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: $vibrant-primary,
+      tertiary: mat.$magenta-palette,
+    ),
+    typography: (
+      plain-family: Roboto,
+      brand-family: Roboto,
+    ),
+    density: (
+      scale: 0,
+    ),
+  )
+);
+
+$dark-theme: mat.define-theme(
+  (
+    color: (
+      theme-type: dark,
+      primary: $vibrant-primary,
+      tertiary: mat.$rose-palette,
+    ),
+    typography: (
+      plain-family: Roboto,
+      brand-family: Roboto,
+    ),
+    density: (
+      scale: 0,
+    ),
+  )
+);
+
+html {
+  color-scheme: light;
+  @include mat.theme($light-theme);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  @include mat.theme($dark-theme);
+}
+
+// Bridge the legacy custom properties (still used by feature SCSS) to Material system tokens
 :root {
-  // Light theme (default)
-  --bg-primary: white;
-  --bg-secondary: oklch(95% 0.01 300);
-  --bg-hover: oklch(95% 0.02 300);
-  --bg-body: oklch(97% 0.01 300);
+  --bg-primary: var(--mat-sys-surface-container-lowest);
+  --bg-secondary: var(--mat-sys-surface-container);
+  --bg-hover: var(--mat-sys-surface-container-high);
+  --bg-body: var(--mat-sys-surface);
 
-  --text-primary: oklch(20% 0.02 280);
-  --text-secondary: oklch(45% 0.02 280);
+  --text-primary: var(--mat-sys-on-surface);
+  --text-secondary: var(--mat-sys-on-surface-variant);
 
-  --border-color: oklch(90% 0.01 300);
+  --border-color: var(--mat-sys-outline-variant);
 
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
-  --card-shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --card-shadow: var(--mat-sys-elevation-level1);
+  --card-shadow-hover: var(--mat-sys-elevation-level3);
 
-  // Accent colors (same for both themes)
-  --electric-violet: oklch(55% 0.25 290);
-  --gray-900: oklch(20% 0.02 280);
-  --gray-700: oklch(45% 0.02 280);
+  --electric-violet: var(--mat-sys-primary);
+  --gray-900: var(--mat-sys-on-surface);
+  --gray-700: var(--mat-sys-on-surface-variant);
 
-  // Gradients
   --red-to-pink-to-purple-horizontal-gradient: linear-gradient(
     to right,
     oklch(65% 0.2 25),
@@ -37,45 +92,211 @@
   );
 }
 
-// Dark theme
-[data-theme="dark"] {
-  --bg-primary: oklch(20% 0.02 280);
-  --bg-secondary: oklch(25% 0.02 280);
-  --bg-hover: oklch(30% 0.03 280);
-  --bg-body: oklch(15% 0.02 280);
-
-  --text-primary: oklch(95% 0.01 280);
-  --text-secondary: oklch(70% 0.02 280);
-
-  --border-color: oklch(35% 0.02 280);
-
-  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
-  --card-shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
-
-  --gray-900: oklch(95% 0.01 280);
-  --gray-700: oklch(70% 0.02 280);
-}
-
-// Global body styles
 body {
   background: var(--bg-body);
   color: var(--text-primary);
-  transition: background 0.3s ease, color 0.3s ease;
+  font-family: Roboto, sans-serif;
+  margin: 0;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 }
 
-// Override Bootstrap form controls for dark mode
-[data-theme="dark"] {
-  .form-check-input {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-color);
+// Material Symbols ligature support for mat-icon
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
 
-    &:checked {
-      background-color: var(--electric-violet);
-      border-color: var(--electric-violet);
-    }
+// Small shared helpers used across migrated views
+.text-muted {
+  color: var(--text-secondary);
+}
+.text-danger {
+  color: var(--mat-sys-error);
+}
+.text-success {
+  color: #15803d;
+}
+.text-warning {
+  color: #b45309;
+}
+[data-theme='dark'] {
+  .text-success {
+    color: #4ade80;
   }
+  .text-warning {
+    color: #fbbf24;
+  }
+}
 
-  .form-check-label {
-    color: var(--text-secondary);
+.ms-auto {
+  margin-left: auto;
+}
+.me-1 {
+  margin-right: 0.25rem;
+}
+.me-2 {
+  margin-right: 0.5rem;
+}
+.me-3 {
+  margin-right: 1rem;
+}
+.mt-1 {
+  margin-top: 0.25rem;
+}
+.mt-2 {
+  margin-top: 0.5rem;
+}
+.mt-3 {
+  margin-top: 1rem;
+}
+.mt-4 {
+  margin-top: 1.5rem;
+}
+.mb-0 {
+  margin-bottom: 0;
+}
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+.mb-3 {
+  margin-bottom: 1rem;
+}
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+.d-flex {
+  display: flex;
+}
+.d-block {
+  display: block;
+}
+.align-items-center {
+  align-items: center;
+}
+.justify-content-between {
+  justify-content: space-between;
+}
+.justify-content-around {
+  justify-content: space-around;
+}
+.text-center {
+  text-align: center;
+}
+.flex-grow-1 {
+  flex-grow: 1;
+}
+.fw-bold {
+  font-weight: 700;
+}
+.w-100 {
+  width: 100%;
+}
+.py-3 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+// Inline status banners (replacing Bootstrap alerts)
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+.banner-error {
+  background: color-mix(in srgb, var(--mat-sys-error) 12%, transparent);
+  color: var(--mat-sys-error);
+}
+.banner-success {
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #15803d;
+}
+.banner-warning {
+  background: color-mix(in srgb, #d97706 16%, transparent);
+  color: #b45309;
+}
+[data-theme='dark'] .banner-success {
+  color: #4ade80;
+}
+[data-theme='dark'] .banner-warning {
+  color: #fbbf24;
+}
+
+// Small inline badges (replacing Bootstrap badges)
+.mini-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+.mini-badge.error {
+  background: color-mix(in srgb, var(--mat-sys-error) 15%, transparent);
+  color: var(--mat-sys-error);
+}
+.mini-badge.ok {
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #15803d;
+}
+[data-theme='dark'] .mini-badge.ok {
+  color: #4ade80;
+}
+
+// Inline spinner inside buttons
+.inline-spinner {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+
+// Selectable result rows (replacing Bootstrap list-group)
+.result-list {
+  display: flex;
+  flex-direction: column;
+}
+.result-row {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  color: var(--text-primary);
+  font: inherit;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: var(--bg-hover);
   }
+}
+
+.search-row-flex {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+// Store-colored stroked buttons
+.store-btn.store-steam {
+  color: #66c0f4;
+  border-color: #66c0f4;
+}
+.store-btn.store-gog {
+  color: #a78bfa;
+  border-color: #a78bfa;
+}
+.store-btn.store-epic {
+  color: #e5e7eb;
+  border-color: #9ca3af;
 }
