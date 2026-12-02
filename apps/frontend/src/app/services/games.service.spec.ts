@@ -99,8 +99,11 @@ describe('GamesService', () => {
       service.getAllGames().subscribe((games) => {
         // then
         expect(games.length).toBe(1);
-        // Thumbnail URL should be transformed to cached endpoint
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${mockCollectionEntry.id}`);
+        // Raw CDN URL is kept, proxy URL is added as fallback
+        expect(games[0].thumbnailUrl).toBe(mockCollectionEntry.thumbnailUrl);
+        expect(games[0].thumbnailProxyUrl).toBe(
+          `${environment.apiUrl}/thumbnails/${mockCollectionEntry.id}`,
+        );
         expect(games[0].name).toBe(mockCollectionEntry.name);
       });
 
@@ -108,7 +111,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
 
@@ -150,8 +153,9 @@ describe('GamesService', () => {
       // when
       service.getTopGames().subscribe((games) => {
         expect(games.length).toBe(1);
-        // Thumbnail URL should be transformed to cached endpoint
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${mockGame.id}`);
+        // Raw CDN URL is kept, proxy URL is added as fallback
+        expect(games[0].thumbnailUrl).toBe(mockGame.thumbnailUrl);
+        expect(games[0].thumbnailProxyUrl).toBe(`${environment.apiUrl}/thumbnails/${mockGame.id}`);
         expect(games[0].name).toBe(mockGame.name);
       });
 
@@ -159,7 +163,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/top` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);
@@ -179,15 +183,15 @@ describe('GamesService', () => {
       // when
       service.updateGameFlags(gameId, flags).subscribe((result) => {
         expect(result.markedAsPlayed).toBe(true);
-        // Thumbnail URL should be transformed to cached endpoint
-        expect(result.thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${gameId}`);
+        // Raw CDN URL is kept, proxy URL is added as fallback
+        expect(result.thumbnailProxyUrl).toBe(`${environment.apiUrl}/thumbnails/${gameId}`);
       });
 
       // then
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/games/${gameId}` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('PATCH');
       expect(req.request.body).toEqual(flags);
@@ -222,7 +226,10 @@ describe('GamesService', () => {
       // when
       service.getAdminGames().subscribe((games) => {
         expect(games.length).toBe(1);
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${mockAdminGameEntry.id}`);
+        expect(games[0].thumbnailUrl).toBe(mockAdminGameEntry.thumbnailUrl);
+        expect(games[0].thumbnailProxyUrl).toBe(
+          `${environment.apiUrl}/thumbnails/${mockAdminGameEntry.id}`,
+        );
         expect(games[0].steamAppId).toBe(413150);
         expect(games[0].gogId).toBe(1453375253);
         expect(games[0].metacriticScore).toBe(89);
@@ -232,7 +239,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/admin` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);
@@ -262,7 +269,10 @@ describe('GamesService', () => {
       // when
       service.getBacklogGames().subscribe((games) => {
         expect(games.length).toBe(1);
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${backlogEntry.id}`);
+        expect(games[0].thumbnailUrl).toBe(backlogEntry.thumbnailUrl);
+        expect(games[0].thumbnailProxyUrl).toBe(
+          `${environment.apiUrl}/thumbnails/${backlogEntry.id}`,
+        );
         expect(games[0].markedForLater).toBe(true);
         expect(games[0].storeLinks.steamLink).toBe('https://store.steampowered.com/app/413150');
       });
@@ -271,7 +281,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/backlog` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);

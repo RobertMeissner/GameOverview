@@ -4,12 +4,22 @@
   <!-- Mode Switch -->
   <div class="mode-switch mb-3">
     <div class="btn-group" role="group">
-      <button type="button" class="btn" [class.btn-primary]="mode() === 'catalog'"
-              [class.btn-outline-primary]="mode() !== 'catalog'" (click)="setMode('catalog')">
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="mode() === 'catalog'"
+        [class.btn-outline-primary]="mode() !== 'catalog'"
+        (click)="setMode('catalog')"
+      >
         <i class="bi bi-database"></i> Catalog (All Games)
       </button>
-      <button type="button" class="btn" [class.btn-primary]="mode() === 'collection'"
-              [class.btn-outline-primary]="mode() !== 'collection'" (click)="setMode('collection')">
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="mode() === 'collection'"
+        [class.btn-outline-primary]="mode() !== 'collection'"
+        (click)="setMode('collection')"
+      >
         <i class="bi bi-collection"></i> My Collection
       </button>
     </div>
@@ -21,42 +31,76 @@
       <div class="filter-row">
         <span class="filter-label me-3">Match Types:</span>
         <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="filter-name"
-                 [ngModel]="showNameMatches()" (ngModelChange)="showNameMatches.set($event)">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="filter-name"
+            [ngModel]="showNameMatches()"
+            (ngModelChange)="showNameMatches.set($event)"
+          />
           <label class="form-check-label" for="filter-name">Name Similarity</label>
         </div>
         <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="filter-steam"
-                 [ngModel]="showSteamIdMatches()" (ngModelChange)="showSteamIdMatches.set($event)">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="filter-steam"
+            [ngModel]="showSteamIdMatches()"
+            (ngModelChange)="showSteamIdMatches.set($event)"
+          />
           <label class="form-check-label" for="filter-steam">Steam App ID</label>
         </div>
         <div class="form-check form-check-inline">
-          <input class="form-check-input" type="checkbox" id="filter-gog"
-                 [ngModel]="showGogIdMatches()" (ngModelChange)="showGogIdMatches.set($event)">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="filter-gog"
+            [ngModel]="showGogIdMatches()"
+            (ngModelChange)="showGogIdMatches.set($event)"
+          />
           <label class="form-check-label" for="filter-gog">GoG ID</label>
         </div>
       </div>
 
       <div class="threshold-row">
         <span class="filter-label me-3">Name Similarity Threshold:</span>
-        <input type="range" class="form-range threshold-slider" min="0.5" max="1" step="0.05"
-               [ngModel]="nameSimilarityThreshold()"
-               (ngModelChange)="onThresholdChange($event)">
-        <span class="threshold-value">{{ nameSimilarityThreshold() * 100 | number:'1.0-0' }}%</span>
+        <input
+          type="range"
+          class="form-range threshold-slider"
+          min="0.5"
+          max="1"
+          step="0.05"
+          [ngModel]="nameSimilarityThreshold()"
+          (ngModelChange)="onThresholdChange($event)"
+        />
+        <span class="threshold-value"
+          >{{ nameSimilarityThreshold() * 100 | number: '1.0-0' }}%</span
+        >
       </div>
     </div>
   }
 
   <div class="actions-row mb-3">
-    <button class="btn btn-sm btn-outline-primary" (click)="refreshDuplicates()" [disabled]="loading() || merging()">
+    <button
+      class="btn btn-sm btn-outline-primary"
+      (click)="refreshDuplicates()"
+      [disabled]="loading() || merging()"
+    >
       <i class="bi bi-arrow-clockwise"></i> Refresh
     </button>
     @if (mode() === 'catalog' && catalogDuplicates().length > 0) {
-      <button class="btn btn-sm btn-danger" (click)="autoMergeAll()" [disabled]="loading() || merging()">
+      <button
+        class="btn btn-sm btn-danger"
+        (click)="autoMergeAll()"
+        [disabled]="loading() || merging()"
+      >
         @if (merging()) {
           <i class="bi bi-hourglass-split"></i> Merging...
         } @else {
-          <i class="bi bi-lightning-charge"></i> Auto-Merge All ({{ catalogDuplicates().length }} groups)
+          <i class="bi bi-lightning-charge"></i> Auto-Merge All ({{
+            catalogDuplicates().length
+          }}
+          groups)
         }
       </button>
     }
@@ -70,17 +114,18 @@
   </div>
 
   @if (autoMergeResult()) {
-    <div class="alert" [class.alert-success]="!autoMergeResult()!.startsWith('Error')"
-         [class.alert-danger]="autoMergeResult()!.startsWith('Error')">
+    <div
+      class="alert"
+      [class.alert-success]="!autoMergeResult()!.startsWith('Error')"
+      [class.alert-danger]="autoMergeResult()!.startsWith('Error')"
+    >
       {{ autoMergeResult() }}
       <button type="button" class="btn-close" (click)="autoMergeResult.set(null)"></button>
     </div>
   }
 
   @if (loading()) {
-    <div class="loading-state">
-      <i class="bi bi-hourglass-split"></i> Loading games...
-    </div>
+    <div class="loading-state"><i class="bi bi-hourglass-split"></i> Loading games...</div>
   }
 
   <!-- CATALOG MODE -->
@@ -104,22 +149,37 @@
           </div>
 
           <div class="merge-modal-body">
-            <p class="merge-instruction">Select the game to keep (target). All other games will be merged into it and deleted from the catalog.</p>
+            <p class="merge-instruction">
+              Select the game to keep (target). All other games will be merged into it and deleted
+              from the catalog.
+            </p>
 
             <div class="merge-games-list">
               @for (game of selectedCatalogGroup()!.games; track game.id) {
-                <div class="merge-game-card" [class.selected]="targetCatalogGame()?.id === game.id"
-                     (click)="selectTargetCatalogGame(game)">
+                <div
+                  class="merge-game-card"
+                  [class.selected]="targetCatalogGame()?.id === game.id"
+                  (click)="selectTargetCatalogGame(game)"
+                >
                   <div class="merge-game-radio">
-                    <input type="radio" [id]="'target-' + game.id" [checked]="targetCatalogGame()?.id === game.id"
-                           (change)="selectTargetCatalogGame(game)">
+                    <input
+                      type="radio"
+                      [id]="'target-' + game.id"
+                      [checked]="targetCatalogGame()?.id === game.id"
+                      (change)="selectTargetCatalogGame(game)"
+                    />
                   </div>
-                  <img src="/api/thumbnails/{{game.id}}" [alt]="game.name" class="merge-thumbnail" loading="lazy"/>
+                  <img
+                    src="/api/thumbnails/{{ game.id }}"
+                    [alt]="game.name"
+                    class="merge-thumbnail"
+                    loading="lazy"
+                  />
                   <div class="merge-game-info">
                     <div class="merge-game-name">{{ game.name }}</div>
                     <div class="merge-game-details">
                       <span class="rating-badge">
-                        <i class="bi bi-trophy"></i> {{ game.rating | number:'1.0-0' }}%
+                        <i class="bi bi-trophy"></i> {{ game.rating | number: '1.0-0' }}%
                       </span>
                       @if (game.steamAppId) {
                         <span class="store-badge steam">
@@ -146,13 +206,9 @@
                     </div>
                   </div>
                   @if (targetCatalogGame()?.id === game.id) {
-                    <div class="target-badge">
-                      <i class="bi bi-check-circle-fill"></i> Keep
-                    </div>
+                    <div class="target-badge"><i class="bi bi-check-circle-fill"></i> Keep</div>
                   } @else {
-                    <div class="delete-badge">
-                      <i class="bi bi-trash"></i> Delete
-                    </div>
+                    <div class="delete-badge"><i class="bi bi-trash"></i> Delete</div>
                   }
                 </div>
               }
@@ -160,8 +216,14 @@
           </div>
 
           <div class="merge-modal-footer">
-            <button class="btn btn-secondary" (click)="cancelCatalogMerge()" [disabled]="merging()">Cancel</button>
-            <button class="btn btn-danger" (click)="confirmCatalogMerge()" [disabled]="merging() || !targetCatalogGame()">
+            <button class="btn btn-secondary" (click)="cancelCatalogMerge()" [disabled]="merging()">
+              Cancel
+            </button>
+            <button
+              class="btn btn-danger"
+              (click)="confirmCatalogMerge()"
+              [disabled]="merging() || !targetCatalogGame()"
+            >
               @if (merging()) {
                 <i class="bi bi-hourglass-split"></i> Merging...
               } @else {
@@ -190,12 +252,17 @@
           <div class="group-games">
             @for (game of group.games; track game.id) {
               <div class="game-card">
-                <img src="/api/thumbnails/{{game.id}}" [alt]="game.name" class="game-thumbnail" loading="lazy"/>
+                <img
+                  src="/api/thumbnails/{{ game.id }}"
+                  [alt]="game.name"
+                  class="game-thumbnail"
+                  loading="lazy"
+                />
                 <div class="game-info">
                   <div class="game-name">{{ game.name }}</div>
                   <div class="game-meta">
                     <span class="rating">
-                      <i class="bi bi-trophy"></i> {{ game.rating | number:'1.0-0' }}%
+                      <i class="bi bi-trophy"></i> {{ game.rating | number: '1.0-0' }}%
                     </span>
                     @if (game.steamAppId) {
                       <span class="steam-id">
@@ -244,17 +311,33 @@
           </div>
 
           <div class="merge-modal-body">
-            <p class="merge-instruction">Select the game to keep (target). All other games will be merged into it and deleted.</p>
+            <p class="merge-instruction">
+              Select the game to keep (target). All other games will be merged into it and deleted.
+            </p>
 
             <div class="merge-games-list">
               @for (game of selectedGroup()!.games; track game.id) {
-                <div class="merge-game-card" [class.selected]="targetGame()?.id === game.id"
-                     (click)="selectTargetGame(game)">
+                <div
+                  class="merge-game-card"
+                  [class.selected]="targetGame()?.id === game.id"
+                  (click)="selectTargetGame(game)"
+                >
                   <div class="merge-game-radio">
-                    <input type="radio" [id]="'target-' + game.id" [checked]="targetGame()?.id === game.id"
-                           (change)="selectTargetGame(game)">
+                    <input
+                      type="radio"
+                      [id]="'target-' + game.id"
+                      [checked]="targetGame()?.id === game.id"
+                      (change)="selectTargetGame(game)"
+                    />
                   </div>
-                  <img [src]="game.thumbnailUrl" [alt]="game.name" class="merge-thumbnail" loading="lazy"/>
+                  <img
+                    [src]="game.thumbnailUrl"
+                    [alt]="game.name"
+                    class="merge-thumbnail"
+                    (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div class="merge-game-info">
                     <div class="merge-game-name">{{ game.name }}</div>
                     <div class="merge-game-details">
@@ -283,13 +366,9 @@
                     </div>
                   </div>
                   @if (targetGame()?.id === game.id) {
-                    <div class="target-badge">
-                      <i class="bi bi-check-circle-fill"></i> Keep
-                    </div>
+                    <div class="target-badge"><i class="bi bi-check-circle-fill"></i> Keep</div>
                   } @else {
-                    <div class="delete-badge">
-                      <i class="bi bi-trash"></i> Delete
-                    </div>
+                    <div class="delete-badge"><i class="bi bi-trash"></i> Delete</div>
                   }
                 </div>
               }
@@ -297,8 +376,14 @@
           </div>
 
           <div class="merge-modal-footer">
-            <button class="btn btn-secondary" (click)="cancelMerge()" [disabled]="merging()">Cancel</button>
-            <button class="btn btn-danger" (click)="confirmMerge()" [disabled]="merging() || !targetGame()">
+            <button class="btn btn-secondary" (click)="cancelMerge()" [disabled]="merging()">
+              Cancel
+            </button>
+            <button
+              class="btn btn-danger"
+              (click)="confirmMerge()"
+              [disabled]="merging() || !targetGame()"
+            >
               @if (merging()) {
                 <i class="bi bi-hourglass-split"></i> Merging...
               } @else {
@@ -331,13 +416,18 @@
           <div class="group-games">
             @for (game of group.games; track game.id) {
               <div class="game-card">
-                <img [src]="game.thumbnailUrl" [alt]="game.name" class="game-thumbnail" loading="lazy"/>
+                <img
+                  [src]="game.thumbnailUrl"
+                  [alt]="game.name"
+                  class="game-thumbnail"
+                  (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div class="game-info">
                   <div class="game-name">{{ game.name }}</div>
                   <div class="game-meta">
-                    <span class="rating">
-                      <i class="bi bi-trophy"></i> {{ game.rating }}
-                    </span>
+                    <span class="rating"> <i class="bi bi-trophy"></i> {{ game.rating }} </span>
                     @if (game.steamAppId) {
                       <span class="steam-id">
                         <i class="bi bi-steam"></i> {{ game.steamAppId }}

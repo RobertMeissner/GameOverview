@@ -5,28 +5,68 @@
     <div class="filter-row">
       <span class="filter-label me-3">Filter:</span>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" id="filter-missing-appid" [(ngModel)]="filterMissingAppId">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="filter-missing-appid"
+          [(ngModel)]="filterMissingAppId"
+        />
         <label class="form-check-label" for="filter-missing-appid">Missing App ID</label>
       </div>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" id="filter-missing-store-ids" [(ngModel)]="filterMissingStoreIds">
-        <label class="form-check-label" for="filter-missing-store-ids" title="Games with neither a Steam, GoG nor Epic ID">No Store ID</label>
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="filter-missing-store-ids"
+          [(ngModel)]="filterMissingStoreIds"
+        />
+        <label
+          class="form-check-label"
+          for="filter-missing-store-ids"
+          title="Games with neither a Steam, GoG nor Epic ID"
+          >No Store ID</label
+        >
       </div>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" id="filter-name-mismatch" [(ngModel)]="filterNameMismatch">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="filter-name-mismatch"
+          [(ngModel)]="filterNameMismatch"
+        />
         <label class="form-check-label" for="filter-name-mismatch">Name Mismatch</label>
       </div>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" id="filter-scrape-failed" [(ngModel)]="filterScrapeFailed">
-        <label class="form-check-label" for="filter-scrape-failed" title="Games whose last scrape attempt failed">Scrape Failed</label>
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="filter-scrape-failed"
+          [(ngModel)]="filterScrapeFailed"
+        />
+        <label
+          class="form-check-label"
+          for="filter-scrape-failed"
+          title="Games whose last scrape attempt failed"
+          >Scrape Failed</label
+        >
       </div>
       <div class="name-search ms-auto">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" class="form-control form-control-sm name-search-input" id="search-name"
-               placeholder="Search by name..." [(ngModel)]="searchName"
-               title="Matches the game name and all store names (Steam, GoG, Epic, Metacritic)">
+        <input
+          type="text"
+          class="form-control form-control-sm name-search-input"
+          id="search-name"
+          placeholder="Search by name..."
+          [(ngModel)]="searchName"
+          title="Matches the game name and all store names (Steam, GoG, Epic, Metacritic)"
+        />
         @if (searchName()) {
-          <button type="button" class="clear-search" (click)="searchName.set('')" title="Clear search">
+          <button
+            type="button"
+            class="clear-search"
+            (click)="searchName.set('')"
+            title="Clear search"
+          >
             <i class="bi bi-x"></i>
           </button>
         }
@@ -36,43 +76,65 @@
     <div class="sort-row">
       <span class="filter-label me-3">Sort by:</span>
       <div class="sort-buttons">
-        <button type="button"
-                class="sort-btn"
-                [class.active]="sortField() === 'name'"
-                (click)="setSortField('name')">
-          <i class="bi" [class.bi-sort-alpha-down]="sortField() === 'name' && sortDirection() === 'desc'"
-                        [class.bi-sort-alpha-up]="sortField() === 'name' && sortDirection() === 'asc'"
-                        [class.bi-fonts]="sortField() !== 'name'"></i>
+        <button
+          type="button"
+          class="sort-btn"
+          [class.active]="sortField() === 'name'"
+          (click)="setSortField('name')"
+        >
+          <i
+            class="bi"
+            [class.bi-sort-alpha-down]="sortField() === 'name' && sortDirection() === 'desc'"
+            [class.bi-sort-alpha-up]="sortField() === 'name' && sortDirection() === 'asc'"
+            [class.bi-fonts]="sortField() !== 'name'"
+          ></i>
           Name
         </button>
-        <button type="button"
-                class="sort-btn"
-                [class.active]="sortField() === 'rating'"
-                (click)="setSortField('rating')">
-          <i class="bi" [class.bi-sort-down]="sortField() === 'rating' && sortDirection() === 'desc'"
-                        [class.bi-sort-up]="sortField() === 'rating' && sortDirection() === 'asc'"
-                        [class.bi-trophy]="sortField() !== 'rating'"></i>
+        <button
+          type="button"
+          class="sort-btn"
+          [class.active]="sortField() === 'rating'"
+          (click)="setSortField('rating')"
+        >
+          <i
+            class="bi"
+            [class.bi-sort-down]="sortField() === 'rating' && sortDirection() === 'desc'"
+            [class.bi-sort-up]="sortField() === 'rating' && sortDirection() === 'asc'"
+            [class.bi-trophy]="sortField() !== 'rating'"
+          ></i>
           Rating
         </button>
-        <button type="button"
-                class="sort-btn"
-                [class.active]="sortField() === 'steamAppId'"
-                (click)="setSortField('steamAppId')">
+        <button
+          type="button"
+          class="sort-btn"
+          [class.active]="sortField() === 'steamAppId'"
+          (click)="setSortField('steamAppId')"
+        >
           <i class="bi bi-steam"></i>
           App ID
         </button>
-        <button type="button"
-                class="sort-btn"
-                [class.active]="sortField() === 'completeness'"
-                (click)="setSortField('completeness')">
-          <i class="bi" [class.bi-sort-down]="sortField() === 'completeness' && sortDirection() === 'desc'"
-                        [class.bi-sort-up]="sortField() === 'completeness' && sortDirection() === 'asc'"
-                        [class.bi-pie-chart]="sortField() !== 'completeness'"></i>
+        <button
+          type="button"
+          class="sort-btn"
+          [class.active]="sortField() === 'completeness'"
+          (click)="setSortField('completeness')"
+        >
+          <i
+            class="bi"
+            [class.bi-sort-down]="sortField() === 'completeness' && sortDirection() === 'desc'"
+            [class.bi-sort-up]="sortField() === 'completeness' && sortDirection() === 'asc'"
+            [class.bi-pie-chart]="sortField() !== 'completeness'"
+          ></i>
           Complete
         </button>
       </div>
       <div class="ms-auto">
-        <button type="button" class="btn btn-outline-warning" (click)="openRescrapeAllModal()" title="Rescrape all displayed games">
+        <button
+          type="button"
+          class="btn btn-outline-warning"
+          (click)="openRescrapeAllModal()"
+          title="Rescrape all displayed games"
+        >
           <i class="bi bi-arrow-repeat me-1"></i>
           Rescrape All ({{ filteredAndSortedGames().length }})
         </button>
@@ -101,15 +163,24 @@
       </thead>
       <tbody>
         @for (game of paginatedGames(); track game.id) {
-          <tr [class.name-mismatch]="game.steamName && game.steamName !== game.name"
-              [class.missing-appid]="!game.steamAppId"
-              [class.scrape-failed]="game.lastScrapeFailed">
+          <tr
+            [class.name-mismatch]="game.steamName && game.steamName !== game.name"
+            [class.missing-appid]="!game.steamAppId"
+            [class.scrape-failed]="game.lastScrapeFailed"
+          >
             <td class="col-thumbnail">
-              <img [src]="game.thumbnailUrl" [alt]="game.name" class="thumbnail-img" loading="lazy"/>
+              <img
+                [src]="game.thumbnailUrl"
+                [alt]="game.name"
+                class="thumbnail-img"
+                (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
+                loading="lazy"
+                decoding="async"
+              />
             </td>
             <td class="col-name">
               @if (editingGame()?.id === game.id) {
-                <input type="text" class="form-control form-control-sm" [(ngModel)]="editName">
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="editName" />
               } @else {
                 {{ game.name }}
               }
@@ -125,27 +196,57 @@
             <td class="col-links">
               <div class="store-links">
                 @if (game.igdbLink) {
-                  <a [href]="game.igdbLink" target="_blank" rel="noopener" class="store-link igdb" title="View on IGDB (ID: {{ game.igdbId }})">
+                  <a
+                    [href]="game.igdbLink"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link igdb"
+                    title="View on IGDB (ID: {{ game.igdbId }})"
+                  >
                     <span class="igdb-icon">IGDB</span>
                   </a>
                 }
                 @if (game.steamLink) {
-                  <a [href]="game.steamLink" target="_blank" rel="noopener" class="store-link steam" title="View on Steam">
+                  <a
+                    [href]="game.steamLink"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link steam"
+                    title="View on Steam"
+                  >
                     <i class="bi bi-steam"></i>
                   </a>
                 }
                 @if (game.gogLink) {
-                  <a [href]="game.gogLink" target="_blank" rel="noopener" class="store-link gog" title="View on GoG">
+                  <a
+                    [href]="game.gogLink"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link gog"
+                    title="View on GoG"
+                  >
                     <span class="gog-icon">GOG</span>
                   </a>
                 }
                 @if (game.epicLink) {
-                  <a [href]="game.epicLink" target="_blank" rel="noopener" class="store-link epic" title="View on Epic Games">
+                  <a
+                    [href]="game.epicLink"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link epic"
+                    title="View on Epic Games"
+                  >
                     <span class="epic-icon">EPIC</span>
                   </a>
                 }
                 @if (game.metacriticLink) {
-                  <a [href]="game.metacriticLink" target="_blank" rel="noopener" class="store-link metacritic" title="View on Metacritic">
+                  <a
+                    [href]="game.metacriticLink"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link metacritic"
+                    title="View on Metacritic"
+                  >
                     <span class="mc-icon">MC</span>
                   </a>
                 }
@@ -153,57 +254,81 @@
             </td>
             <td class="col-steam">
               @if (editingGame()?.id === game.id) {
-                <input type="number" class="form-control form-control-sm" [(ngModel)]="editSteamAppId">
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="editSteamAppId"
+                />
               } @else {
                 <span [class.text-muted]="!game.steamAppId">{{ game.steamAppId ?? 'N/A' }}</span>
               }
             </td>
             <td class="col-steam-name">
               @if (editingGame()?.id === game.id) {
-                <input type="text" class="form-control form-control-sm" [(ngModel)]="editSteamName">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="editSteamName"
+                />
               } @else {
-                <span [class.text-muted]="!game.steamName"
-                      [class.text-warning]="game.steamName && game.steamName !== game.name">
+                <span
+                  [class.text-muted]="!game.steamName"
+                  [class.text-warning]="game.steamName && game.steamName !== game.name"
+                >
                   {{ game.steamName ?? 'N/A' }}
                 </span>
               }
             </td>
             <td class="col-gog">
               @if (editingGame()?.id === game.id) {
-                <input type="number" class="form-control form-control-sm" [(ngModel)]="editGogId">
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="editGogId" />
               } @else {
                 <span [class.text-muted]="!game.gogId">{{ game.gogId ?? 'N/A' }}</span>
               }
             </td>
             <td class="col-gog-name">
               @if (editingGame()?.id === game.id) {
-                <input type="text" class="form-control form-control-sm" [(ngModel)]="editGogName">
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="editGogName" />
               } @else {
                 <span [class.text-muted]="!game.gogName">{{ game.gogName ?? 'N/A' }}</span>
               }
             </td>
             <td class="col-metacritic">
               @if (editingGame()?.id === game.id) {
-                <input type="number" class="form-control form-control-sm" [(ngModel)]="editMetacriticScore">
+                <input
+                  type="number"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="editMetacriticScore"
+                />
               } @else {
-                <span [class.text-muted]="game.metacriticScore === null">{{ game.metacriticScore ?? 'N/A' }}</span>
+                <span [class.text-muted]="game.metacriticScore === null">{{
+                  game.metacriticScore ?? 'N/A'
+                }}</span>
               }
             </td>
             <td class="col-metacritic-name">
               @if (editingGame()?.id === game.id) {
-                <input type="text" class="form-control form-control-sm" [(ngModel)]="editMetacriticName">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  [(ngModel)]="editMetacriticName"
+                />
               } @else {
-                <span [class.text-muted]="!game.metacriticName">{{ game.metacriticName ?? 'N/A' }}</span>
+                <span [class.text-muted]="!game.metacriticName">{{
+                  game.metacriticName ?? 'N/A'
+                }}</span>
               }
             </td>
             <td class="col-completeness">
               <div class="completeness-container" [title]="game.completenessPercent + '% complete'">
                 <div class="completeness-bar">
-                  <div class="completeness-fill"
-                       [style.width.%]="game.completenessPercent"
-                       [class.low]="game.completenessPercent < 34"
-                       [class.medium]="game.completenessPercent >= 34 && game.completenessPercent < 67"
-                       [class.high]="game.completenessPercent >= 67"></div>
+                  <div
+                    class="completeness-fill"
+                    [style.width.%]="game.completenessPercent"
+                    [class.low]="game.completenessPercent < 34"
+                    [class.medium]="game.completenessPercent >= 34 && game.completenessPercent < 67"
+                    [class.high]="game.completenessPercent >= 67"
+                  ></div>
                 </div>
                 <span class="completeness-score">{{ game.completenessPercent }}%</span>
               </div>
@@ -211,19 +336,40 @@
             <td class="col-flags">
               <div class="flags-inline">
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" [id]="'played-'+game.id" [(ngModel)]="game.markedAsPlayed"
-                         (ngModelChange)="onFlagChange(game)">
-                  <label class="form-check-label" [for]="'played-'+game.id"><i class="bi bi-check-circle"></i></label>
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="'played-' + game.id"
+                    [(ngModel)]="game.markedAsPlayed"
+                    (ngModelChange)="onFlagChange(game)"
+                  />
+                  <label class="form-check-label" [for]="'played-' + game.id"
+                    ><i class="bi bi-check-circle"></i
+                  ></label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" [id]="'hide-'+game.id" [(ngModel)]="game.markedAsHidden"
-                         (ngModelChange)="onFlagChange(game)">
-                  <label class="form-check-label" [for]="'hide-'+game.id"><i class="bi bi-eye-slash"></i></label>
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="'hide-' + game.id"
+                    [(ngModel)]="game.markedAsHidden"
+                    (ngModelChange)="onFlagChange(game)"
+                  />
+                  <label class="form-check-label" [for]="'hide-' + game.id"
+                    ><i class="bi bi-eye-slash"></i
+                  ></label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="checkbox" [id]="'later-'+game.id" [(ngModel)]="game.markedForLater"
-                         (ngModelChange)="onFlagChange(game)">
-                  <label class="form-check-label" [for]="'later-'+game.id"><i class="bi bi-clock"></i></label>
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="'later-' + game.id"
+                    [(ngModel)]="game.markedForLater"
+                    (ngModelChange)="onFlagChange(game)"
+                  />
+                  <label class="form-check-label" [for]="'later-' + game.id"
+                    ><i class="bi bi-clock"></i
+                  ></label>
                 </div>
               </div>
             </td>
@@ -236,10 +382,18 @@
                   <i class="bi bi-x"></i>
                 </button>
               } @else {
-                <button class="btn btn-sm btn-outline-primary me-1" (click)="startEdit(game)" title="Edit">
+                <button
+                  class="btn btn-sm btn-outline-primary me-1"
+                  (click)="startEdit(game)"
+                  title="Edit"
+                >
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-info" (click)="openRescrapeModal(game)" title="Rescrape from IGDB">
+                <button
+                  class="btn btn-sm btn-outline-info"
+                  (click)="openRescrapeModal(game)"
+                  title="Rescrape from IGDB"
+                >
                   <i class="bi bi-arrow-repeat"></i>
                 </button>
               }
@@ -260,7 +414,12 @@
       <div class="pagination-controls">
         <div class="page-size-selector">
           <label for="page-size">Per page:</label>
-          <select id="page-size" class="form-select form-select-sm" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+          <select
+            id="page-size"
+            class="form-select form-select-sm"
+            [ngModel]="pageSize()"
+            (ngModelChange)="setPageSize($event)"
+          >
             <option [value]="25">25</option>
             <option [value]="50">50</option>
             <option [value]="100">100</option>
@@ -269,21 +428,39 @@
         </div>
 
         <nav class="pagination-nav">
-          <button class="btn btn-sm btn-outline-secondary" (click)="goToPage(0)" [disabled]="currentPage() === 0" title="First page">
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            (click)="goToPage(0)"
+            [disabled]="currentPage() === 0"
+            title="First page"
+          >
             <i class="bi bi-chevron-double-left"></i>
           </button>
-          <button class="btn btn-sm btn-outline-secondary" (click)="prevPage()" [disabled]="currentPage() === 0" title="Previous page">
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            (click)="prevPage()"
+            [disabled]="currentPage() === 0"
+            title="Previous page"
+          >
             <i class="bi bi-chevron-left"></i>
           </button>
 
-          <span class="page-indicator">
-            Page {{ currentPage() + 1 }} of {{ totalPages() }}
-          </span>
+          <span class="page-indicator"> Page {{ currentPage() + 1 }} of {{ totalPages() }} </span>
 
-          <button class="btn btn-sm btn-outline-secondary" (click)="nextPage()" [disabled]="currentPage() >= totalPages() - 1" title="Next page">
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() - 1"
+            title="Next page"
+          >
             <i class="bi bi-chevron-right"></i>
           </button>
-          <button class="btn btn-sm btn-outline-secondary" (click)="goToPage(totalPages() - 1)" [disabled]="currentPage() >= totalPages() - 1" title="Last page">
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            (click)="goToPage(totalPages() - 1)"
+            [disabled]="currentPage() >= totalPages() - 1"
+            title="Last page"
+          >
             <i class="bi bi-chevron-double-right"></i>
           </button>
         </nav>
@@ -303,16 +480,25 @@
     <div class="modal-body">
       <!-- Status Message -->
       @if (rescrapeMessage()) {
-        <div class="alert" [class.alert-success]="rescrapeMessage()?.type === 'success'"
-             [class.alert-danger]="rescrapeMessage()?.type === 'error'">
+        <div
+          class="alert"
+          [class.alert-success]="rescrapeMessage()?.type === 'success'"
+          [class.alert-danger]="rescrapeMessage()?.type === 'error'"
+        >
           {{ rescrapeMessage()?.text }}
         </div>
       }
 
       <!-- Auto Rescrape Button -->
       <div class="mb-4">
-        <p class="text-muted">Automatically search IGDB using the game's name and apply the first result:</p>
-        <button class="btn btn-primary" (click)="rescrapeAutomatic()" [disabled]="rescrapeInProgress()">
+        <p class="text-muted">
+          Automatically search IGDB using the game's name and apply the first result:
+        </p>
+        <button
+          class="btn btn-primary"
+          (click)="rescrapeAutomatic()"
+          [disabled]="rescrapeInProgress()"
+        >
           @if (rescrapeInProgress()) {
             <span class="spinner-border spinner-border-sm me-1"></span>
             Updating...
@@ -323,15 +509,24 @@
         </button>
       </div>
 
-      <hr>
+      <hr />
 
       <!-- Manual Search -->
       <div class="mb-3">
         <label class="form-label">Or search IGDB manually:</label>
         <div class="input-group">
-          <input type="text" class="form-control" placeholder="Search IGDB..."
-                 [(ngModel)]="rescrapeSearchQuery" (keyup.enter)="searchIgdb()">
-          <button class="btn btn-outline-secondary" (click)="searchIgdb()" [disabled]="rescrapeSearching()">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search IGDB..."
+            [(ngModel)]="rescrapeSearchQuery"
+            (keyup.enter)="searchIgdb()"
+          />
+          <button
+            class="btn btn-outline-secondary"
+            (click)="searchIgdb()"
+            [disabled]="rescrapeSearching()"
+          >
             @if (rescrapeSearching()) {
               <span class="spinner-border spinner-border-sm"></span>
             } @else {
@@ -347,11 +542,19 @@
           <label class="form-label">Select a game to use its data:</label>
           <div class="list-group">
             @for (result of rescrapeSearchResults(); track result.externalId) {
-              <button type="button" class="list-group-item list-group-item-action"
-                      (click)="rescrapeWithIgdbId(result.externalId)" [disabled]="rescrapeInProgress()">
+              <button
+                type="button"
+                class="list-group-item list-group-item-action"
+                (click)="rescrapeWithIgdbId(result.externalId)"
+                [disabled]="rescrapeInProgress()"
+              >
                 <div class="d-flex align-items-center">
                   @if (result.coverUrl) {
-                    <img [src]="result.coverUrl" [alt]="result.name" class="search-result-thumb me-3">
+                    <img
+                      [src]="result.coverUrl"
+                      [alt]="result.name"
+                      class="search-result-thumb me-3"
+                    />
                   } @else {
                     <div class="search-result-thumb-placeholder me-3">
                       <i class="bi bi-image"></i>
@@ -364,7 +567,7 @@
                         {{ result.releaseYear }}
                       }
                       @if (result.rating) {
-                        &bull; Rating: {{ result.rating | number:'1.0-0' }}
+                        &bull; Rating: {{ result.rating | number: '1.0-0' }}
                       }
                       @if (result.storeLinks.length > 0) {
                         &bull; Stores: {{ result.storeLinks.length }}
@@ -402,7 +605,12 @@
   <div class="rescrape-modal">
     <div class="modal-header">
       <h5 class="modal-title">Rescrape All Games</h5>
-      <button type="button" class="btn-close" (click)="closeRescrapeAllModal()" [disabled]="rescrapeAllInProgress()"></button>
+      <button
+        type="button"
+        class="btn-close"
+        (click)="closeRescrapeAllModal()"
+        [disabled]="rescrapeAllInProgress()"
+      ></button>
     </div>
     <div class="modal-body">
       @if (!rescrapeAllInProgress()) {
@@ -411,7 +619,9 @@
           <strong>Warning:</strong> This will rescrape {{ rescrapeAllTotal() }} games from IGDB.
           This may take several minutes and will update thumbnails and store links.
         </div>
-        <p>Games to rescrape: <strong>{{ rescrapeAllTotal() }}</strong></p>
+        <p>
+          Games to rescrape: <strong>{{ rescrapeAllTotal() }}</strong>
+        </p>
         <p class="text-muted">Use filters to limit which games are rescraped.</p>
       } @else {
         <div class="progress-section">
@@ -422,7 +632,11 @@
             </div>
           }
           @if (rescrapeAllLastResult(); as lastResult) {
-            <div class="mb-2" [class.text-success]="lastResult.success" [class.text-danger]="!lastResult.success">
+            <div
+              class="mb-2"
+              [class.text-success]="lastResult.success"
+              [class.text-danger]="!lastResult.success"
+            >
               @if (lastResult.success) {
                 <i class="bi bi-check-circle me-1"></i>
               } @else {
@@ -433,17 +647,25 @@
           }
           <div class="d-flex justify-content-between mb-2">
             <span>Progress: {{ rescrapeAllProgress() }} / {{ rescrapeAllTotal() }}</span>
-            <span>{{ (rescrapeAllProgress() / rescrapeAllTotal() * 100) | number:'1.0-0' }}%</span>
+            <span>{{ (rescrapeAllProgress() / rescrapeAllTotal()) * 100 | number: '1.0-0' }}%</span>
           </div>
           <div class="progress mb-3">
-            <div class="progress-bar progress-bar-striped progress-bar-animated"
-                 [style.width.%]="(rescrapeAllProgress() / rescrapeAllTotal() * 100)"></div>
+            <div
+              class="progress-bar progress-bar-striped progress-bar-animated"
+              [style.width.%]="(rescrapeAllProgress() / rescrapeAllTotal()) * 100"
+            ></div>
           </div>
           <div class="time-stats mb-3">
             <div class="d-flex justify-content-between">
-              <span><i class="bi bi-stopwatch me-1"></i> Elapsed: <strong>{{ formattedElapsedTime() }}</strong></span>
+              <span
+                ><i class="bi bi-stopwatch me-1"></i> Elapsed:
+                <strong>{{ formattedElapsedTime() }}</strong></span
+              >
               @if (formattedRemainingTime()) {
-                <span><i class="bi bi-hourglass-split me-1"></i> Remaining: <strong>{{ formattedRemainingTime() }}</strong></span>
+                <span
+                  ><i class="bi bi-hourglass-split me-1"></i> Remaining:
+                  <strong>{{ formattedRemainingTime() }}</strong></span
+                >
               }
             </div>
           </div>
@@ -466,7 +688,9 @@
     </div>
     <div class="modal-footer">
       @if (!rescrapeAllInProgress()) {
-        <button type="button" class="btn btn-secondary" (click)="closeRescrapeAllModal()">Cancel</button>
+        <button type="button" class="btn btn-secondary" (click)="closeRescrapeAllModal()">
+          Cancel
+        </button>
         <button type="button" class="btn btn-warning" (click)="startRescrapeAll()">
           <i class="bi bi-arrow-repeat me-1"></i>
           Start Rescrape

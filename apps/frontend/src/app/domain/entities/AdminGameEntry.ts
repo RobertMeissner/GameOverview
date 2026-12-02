@@ -2,6 +2,7 @@ export interface AdminGameEntry {
   id: string;
   name: string;
   thumbnailUrl: string;
+  thumbnailProxyUrl?: string; // /api/thumbnails/{id} fallback when the CDN URL fails
   rating: number;
   markedAsPlayed: boolean;
   markedAsHidden: boolean;
