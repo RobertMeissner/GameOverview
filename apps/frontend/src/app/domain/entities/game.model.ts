@@ -3,4 +3,5 @@ export interface Game {
   name: string;
   rating: number;
   thumbnailUrl: string;
+  thumbnailProxyUrl?: string; // /api/thumbnails/{id} fallback when the CDN URL fails
 }

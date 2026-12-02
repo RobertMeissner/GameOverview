@@ -15,8 +15,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -34,10 +39,21 @@ public class ThumbnailService {
 
     private final CanonicalGameRepository gameRepository;
     private final HttpClient httpClient;
+    private final Executor downloadExecutor;
 
-    public ThumbnailService(CanonicalGameRepository gameRepository, HttpClient httpClient) {
+    /** Game IDs with a download currently running (dedupes concurrent misses). */
+    private final Set<UUID> inFlightDownloads = ConcurrentHashMap.newKeySet();
+
+    /** Running total of cache size in bytes, maintained on write/evict (avoids walking the dir per stats call). */
+    private final AtomicLong cacheSizeBytes = new AtomicLong();
+
+    public ThumbnailService(
+            CanonicalGameRepository gameRepository,
+            HttpClient httpClient,
+            @Qualifier("virtualThreadExecutor") Executor downloadExecutor) {
         this.gameRepository = gameRepository;
         this.httpClient = httpClient;
+        this.downloadExecutor = downloadExecutor;
     }
 
     @PostConstruct
@@ -48,9 +64,15 @@ public class ThumbnailService {
                 Files.createDirectories(cachePath);
                 log.info("Created thumbnail cache directory: {}", cachePath.toAbsolutePath());
             }
+            cacheSizeBytes.set(computeCacheSize());
         }
     }
 
+    /**
+     * Returns the cached thumbnail if present. On a cache miss the download is triggered
+     * asynchronously and {@link Optional#empty()} is returned immediately, so request threads
+     * are never blocked on a slow CDN (the next request will find the file cached).
+     */
     public Optional<byte[]> getThumbnail(UUID gameId) {
         if (!cacheEnabled) {
             return Optional.empty();
@@ -62,7 +84,16 @@ public class ThumbnailService {
             return readFromCache(cachedFile);
         }
 
-        return downloadAndCache(gameId, cachedFile);
+        if (inFlightDownloads.add(gameId)) {
+            downloadExecutor.execute(() -> {
+                try {
+                    downloadAndCache(gameId, cachedFile);
+                } finally {
+                    inFlightDownloads.remove(gameId);
+                }
+            });
+        }
+        return Optional.empty();
     }
 
     public Optional<String> getContentType(UUID gameId) {
@@ -118,7 +149,7 @@ public class ThumbnailService {
             HttpRequest request =
                     HttpRequest.newBuilder()
                             .uri(URI.create(thumbnailUrl))
-                            .timeout(Duration.ofSeconds(30))
+                            .timeout(Duration.ofSeconds(15))
                             .GET()
                             .build();
 
@@ -128,6 +159,7 @@ public class ThumbnailService {
             if (response.statusCode() == 200) {
                 byte[] imageData = response.body().readAllBytes();
                 Files.write(cachedFile, imageData);
+                cacheSizeBytes.addAndGet(imageData.length);
                 log.debug(
                         "Cached thumbnail for game {} ({} bytes)",
                         game.getName(),
@@ -156,7 +188,9 @@ public class ThumbnailService {
     public void evict(UUID gameId) {
         Path cachedFile = getCacheFilePath(gameId);
         try {
+            long size = Files.exists(cachedFile) ? Files.size(cachedFile) : 0;
             Files.deleteIfExists(cachedFile);
+            cacheSizeBytes.addAndGet(-size);
             log.debug("Evicted cached thumbnail: {}", gameId);
         } catch (IOException e) {
             log.error("Failed to evict cached thumbnail: {}", gameId, e);
@@ -164,6 +198,10 @@ public class ThumbnailService {
     }
 
     public long getCacheSize() {
+        return cacheSizeBytes.get();
+    }
+
+    private long computeCacheSize() {
         try {
             return Files.walk(cachePath)
                     .filter(Files::isRegularFile)

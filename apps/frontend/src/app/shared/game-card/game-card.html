@@ -5,7 +5,13 @@
         <span class="rank-number">#{{ rank() }}</span>
       </div>
     }
-    <img [src]="game().thumbnailUrl" [alt]="game().name" loading="lazy" />
+    <img
+      [src]="game().thumbnailUrl"
+      [alt]="game().name"
+      loading="lazy"
+      decoding="async"
+      (error)="game().thumbnailUrl = game().thumbnailProxyUrl!"
+    />
     @if (showPlaytimeBadge()) {
       <div class="playtime-badge">
         <mat-icon>schedule</mat-icon>

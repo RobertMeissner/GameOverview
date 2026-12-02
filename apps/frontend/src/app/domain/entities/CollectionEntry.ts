@@ -23,6 +23,7 @@ export interface CollectionEntry {
   name: string;
   rating: number;
   thumbnailUrl: string;
+  thumbnailProxyUrl?: string; // /api/thumbnails/{id} fallback when the CDN URL fails
   markedAsPlayed: boolean;
   markedAsHidden: boolean;
   markedForLater: boolean;

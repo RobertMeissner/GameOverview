@@ -317,6 +317,8 @@
                   </div>
                   <img
                     [src]="game.thumbnailUrl"
+                    decoding="async"
+                    (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                     [alt]="game.name"
                     class="merge-thumbnail"
                     loading="lazy"
@@ -402,6 +404,8 @@
               <div class="game-card">
                 <img
                   [src]="game.thumbnailUrl"
+                  decoding="async"
+                  (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                   [alt]="game.name"
                   class="game-thumbnail"
                   loading="lazy"

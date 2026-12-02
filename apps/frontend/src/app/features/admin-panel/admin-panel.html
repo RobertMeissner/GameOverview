@@ -130,6 +130,8 @@
             <td class="col-thumbnail">
               <img
                 [src]="game.thumbnailUrl"
+                decoding="async"
+                (error)="game.thumbnailUrl = game.thumbnailProxyUrl!"
                 [alt]="game.name"
                 class="thumbnail-img"
                 loading="lazy"
