@@ -1,13 +1,10 @@
+/* (C)2026 */
 package com.robertforpresent.api.scraper.infrastructure.igdb;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.robertforpresent.api.scraper.domain.model.ScrapedGameInfo;
 import com.robertforpresent.api.scraper.domain.port.GameInfoProvider;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Component;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,7 +14,12 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
 
 /**
  * IGDB implementation of the GameInfoProvider port.
@@ -37,12 +39,23 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
     private static final String IGDB_API_URL = "https://api.igdb.com/v4";
     private static final String PROVIDER_NAME = "igdb";
 
+    /** How long a search result is reused before hitting IGDB again (IGDB is rate-limited). */
+    private static final Duration SEARCH_CACHE_TTL = Duration.ofMinutes(10);
+
+    private record CachedSearch(Instant fetchedAt, List<ScrapedGameInfo> results) {}
+
+    private final Map<String, CachedSearch> searchCache = new ConcurrentHashMap<>();
+
     private final IgdbConfig config;
     private final IgdbAuthService authService;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
-    public IgdbGameInfoProvider(IgdbConfig config, IgdbAuthService authService, HttpClient httpClient, ObjectMapper objectMapper) {
+    public IgdbGameInfoProvider(
+            IgdbConfig config,
+            IgdbAuthService authService,
+            HttpClient httpClient,
+            ObjectMapper objectMapper) {
         this.config = config;
         this.authService = authService;
         this.httpClient = httpClient;
@@ -56,6 +69,13 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
             return List.of();
         }
 
+        String cacheKey = query.trim().toLowerCase() + "|" + limit;
+        CachedSearch cached = searchCache.get(cacheKey);
+        if (cached != null && cached.fetchedAt().plus(SEARCH_CACHE_TTL).isAfter(Instant.now())) {
+            log.debug("Returning cached IGDB search results for '{}'", query);
+            return cached.results();
+        }
+
         Optional<String> tokenOpt = authService.getAccessToken();
         if (tokenOpt.isEmpty()) {
             log.warn("Could not obtain IGDB access token");
@@ -63,7 +83,9 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
         }
 
         try {
-            return searchIgdb(query, limit, tokenOpt.get());
+            List<ScrapedGameInfo> results = searchIgdb(query, limit, tokenOpt.get());
+            searchCache.put(cacheKey, new CachedSearch(Instant.now(), results));
+            return results;
         } catch (Exception e) {
             log.error("Error searching IGDB for '{}'", query, e);
             return List.of();
@@ -82,10 +104,12 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
         }
 
         try {
-            String body = String.format(
-                    "fields name,slug,summary,cover.url,rating,first_release_date,genres.name,platforms.name,websites.*; where id = %d;",
-                    externalId
-            );
+            String body =
+                    String.format(
+                            "fields"
+                                + " name,slug,summary,cover.url,rating,first_release_date,genres.name,platforms.name,websites.*;"
+                                + " where id = %d;",
+                            externalId);
 
             JsonNode results = executeIgdbQuery("/games", body, tokenOpt.get());
             if (results.isArray() && !results.isEmpty()) {
@@ -108,13 +132,15 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
         return PROVIDER_NAME;
     }
 
-    private List<ScrapedGameInfo> searchIgdb(String query, int limit, String accessToken) throws Exception {
+    private List<ScrapedGameInfo> searchIgdb(String query, int limit, String accessToken)
+            throws Exception {
         String escapedQuery = query.replace("\"", "\\\"");
-        String body = String.format(
-                "search \"%s\"; fields name,slug,summary,cover.url,rating,first_release_date,genres.name,platforms.name,websites.*; limit %d;",
-                escapedQuery,
-                Math.min(limit, 20)
-        );
+        String body =
+                String.format(
+                        "search \"%s\"; fields"
+                            + " name,slug,summary,cover.url,rating,first_release_date,genres.name,platforms.name,websites.*;"
+                            + " limit %d;",
+                        escapedQuery, Math.min(limit, 20));
 
         JsonNode results = executeIgdbQuery("/games", body, accessToken);
 
@@ -128,17 +154,20 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
         return games;
     }
 
-    private JsonNode executeIgdbQuery(String endpoint, String body, String accessToken) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(IGDB_API_URL + endpoint))
-                .header("Client-ID", authService.getClientId())
-                .header("Authorization", "Bearer " + accessToken)
-                .header("Content-Type", "text/plain")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .timeout(Duration.ofSeconds(30))
-                .build();
+    private JsonNode executeIgdbQuery(String endpoint, String body, String accessToken)
+            throws Exception {
+        HttpRequest request =
+                HttpRequest.newBuilder()
+                        .uri(URI.create(IGDB_API_URL + endpoint))
+                        .header("Client-ID", authService.getClientId())
+                        .header("Authorization", "Bearer " + accessToken)
+                        .header("Content-Type", "text/plain")
+                        .POST(HttpRequest.BodyPublishers.ofString(body))
+                        .timeout(Duration.ofSeconds(30))
+                        .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response =
+                httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() == 200) {
             return objectMapper.readTree(response.body());
@@ -172,9 +201,7 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
         Integer releaseYear = null;
         if (gameNode.has("first_release_date")) {
             long timestamp = gameNode.get("first_release_date").asLong();
-            releaseYear = Instant.ofEpochSecond(timestamp)
-                    .atZone(ZoneId.systemDefault())
-                    .getYear();
+            releaseYear = Instant.ofEpochSecond(timestamp).atZone(ZoneId.systemDefault()).getYear();
         }
 
         // Parse genres
@@ -212,8 +239,7 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
                 platforms,
                 storeLinks,
                 null, // Playtime would come from HowLongToBeat integration
-                PROVIDER_NAME
-        );
+                PROVIDER_NAME);
     }
 
     private List<ScrapedGameInfo.StoreLink> parseStoreLinks(JsonNode gameNode) {
@@ -232,13 +258,14 @@ public class IgdbGameInfoProvider implements GameInfoProvider {
             int category = website.get("category").asInt();
 
             // IGDB website categories: 13=Steam, 16=Epic, 17=GOG
-            String storeName = switch (category) {
-                case 13 -> "Steam";
-                case 16 -> "Epic Games";
-                case 17 -> "GOG";
-                case 1 -> "Official";
-                default -> null;
-            };
+            String storeName =
+                    switch (category) {
+                        case 13 -> "Steam";
+                        case 16 -> "Epic Games";
+                        case 17 -> "GOG";
+                        case 1 -> "Official";
+                        default -> null;
+                    };
 
             if (storeName != null) {
                 String storeId = extractStoreId(url, category);
