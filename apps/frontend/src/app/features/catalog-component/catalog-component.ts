@@ -1,17 +1,32 @@
-import {Component, computed, inject, OnInit, signal} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {GamesService} from '../../services/games.service';
-import {ExportService} from '../../services/export.service';
-import {CollectionEntry} from '../../domain/entities/CollectionEntry';
-import {SortField, SortDirection, sortCollectionEntries, toggleGenre, uniqueGenres} from '../../shared/collection-sort';
-import {formatPlaytimeHours} from '../../shared/formatters';
-import {epicSearchUrl, gogSearchUrl, hltbSearchUrl, steamSearchUrl} from '../../shared/store-links';
-import {gameFlagsOf} from '../../domain/entities/GameFlags';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { GamesService } from '../../services/games.service';
+import { GameCard } from '../../shared/game-card/game-card';
+import { ExportService } from '../../services/export.service';
+import { CollectionEntry } from '../../domain/entities/CollectionEntry';
+import {
+  SortField,
+  SortDirection,
+  sortCollectionEntries,
+  toggleGenre,
+  uniqueGenres,
+} from '../../shared/collection-sort';
+import { gameFlagsOf } from '../../domain/entities/GameFlags';
 
 @Component({
   selector: 'app-catalog-component',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    GameCard,
+    MatCardModule,
+    MatChipsModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIconModule,
+  ],
   templateUrl: './catalog-component.html',
   styleUrl: './catalog-component.scss',
 })
@@ -51,18 +66,19 @@ export class CatalogComponent implements OnInit {
     if (!showPlayed && !showHidden && !showForLater && !showUnflagged) {
       filtered = [...allGames];
     } else {
-      filtered = allGames.filter(game =>
-        (showPlayed && game.markedAsPlayed) ||
-        (showHidden && game.markedAsHidden) ||
-        (showForLater && game.markedForLater) ||
-        (showUnflagged && (!game.markedAsPlayed && !game.markedForLater && !game.markedAsHidden))
+      filtered = allGames.filter(
+        (game) =>
+          (showPlayed && game.markedAsPlayed) ||
+          (showHidden && game.markedAsHidden) ||
+          (showForLater && game.markedForLater) ||
+          (showUnflagged && !game.markedAsPlayed && !game.markedForLater && !game.markedAsHidden),
       );
     }
 
     // Filter by genres (AND logic - game must have ALL selected genres)
     if (genreFilter.length > 0) {
-      filtered = filtered.filter(game =>
-        genreFilter.every(genre => (game.genres || []).includes(genre))
+      filtered = filtered.filter((game) =>
+        genreFilter.every((genre) => (game.genres || []).includes(genre)),
       );
     }
 
@@ -75,7 +91,7 @@ export class CatalogComponent implements OnInit {
   setSortField(field: SortField): void {
     if (this.sortField() === field) {
       // Toggle direction if same field
-      this.sortDirection.update(dir => dir === 'asc' ? 'desc' : 'asc');
+      this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     } else {
       this.sortField.set(field);
       // Default to descending for rating, ascending for name and playtime
@@ -88,40 +104,33 @@ export class CatalogComponent implements OnInit {
     this.gamesService.updateGameFlags(game.id, updates).subscribe({
       next: () => {
         // Update local signal to trigger reactive filtering
-        this.games.update(games => games.map(g =>
-          g.id === game.id ? {...g, ...updates} : g
-        ));
+        this.games.update((games) =>
+          games.map((g) => (g.id === game.id ? { ...g, ...updates } : g)),
+        );
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
+      },
     });
   }
 
   private loadGames(): void {
     this.gamesService.getAllGames().subscribe({
-      next: games => {
-        this.games.set(games)
+      next: (games) => {
+        this.games.set(games);
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
-    })
+      },
+    });
   }
 
   exportToMarkdown(): void {
     this.exportService.exportToMarkdown(this.games());
   }
 
-  protected readonly getSteamSearchUrl = steamSearchUrl;
-  protected readonly getGogSearchUrl = gogSearchUrl;
-  protected readonly getEpicSearchUrl = epicSearchUrl;
-  protected readonly getHltbSearchUrl = hltbSearchUrl;
-
-  protected readonly formatPlaytime = formatPlaytimeHours;
-
   toggleGenre(genre: string): void {
-    this.selectedGenres.update(genres => toggleGenre(genres, genre));
+    this.selectedGenres.update((genres) => toggleGenre(genres, genre));
   }
 
   isGenreSelected(genre: string): boolean {

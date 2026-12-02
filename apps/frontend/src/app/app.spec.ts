@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { describe, beforeEach, it} from 'vitest';
+import { describe, beforeEach, it } from 'vitest';
 
 describe('App', () => {
   beforeEach(async () => {

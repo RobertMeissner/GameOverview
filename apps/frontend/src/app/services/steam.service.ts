@@ -21,7 +21,7 @@ export interface SteamStatusResponse {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SteamService {
   private apiUrl = 'http://localhost:8080/steam';
@@ -34,7 +34,7 @@ export class SteamService {
   importLibrary(steamId: string, gamerId?: string): Observable<SteamLibraryImportResponse> {
     const request: SteamLibraryImportRequest = {
       steamId,
-      gamerId
+      gamerId,
     };
     return this.http.post<SteamLibraryImportResponse>(`${this.apiUrl}/import-library`, request);
   }

@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {describe, beforeEach, it} from "vitest";
+import { describe, beforeEach, it } from 'vitest';
 import { MainLayout } from './main-layout';
-import {provideRouter} from '@angular/router';
+import { provideRouter } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('MainLayout', () => {
   let component: MainLayout;
@@ -10,9 +11,8 @@ describe('MainLayout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MainLayout],
-      providers: [provideRouter([])]
-    })
-    .compileComponents();
+      providers: [provideRouter([]), provideNoopAnimations()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MainLayout);
     component = fixture.componentInstance;

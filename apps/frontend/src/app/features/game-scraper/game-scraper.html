@@ -3,8 +3,14 @@
 
   <!-- Status Banner -->
   @if (status(); as scraperStatus) {
-    <div class="status-banner" [class.status-enabled]="scraperStatus.enabled" [class.status-disabled]="!scraperStatus.enabled">
-      <i class="bi" [class.bi-check-circle-fill]="scraperStatus.enabled" [class.bi-exclamation-triangle-fill]="!scraperStatus.enabled"></i>
+    <div
+      class="status-banner"
+      [class.status-enabled]="scraperStatus.enabled"
+      [class.status-disabled]="!scraperStatus.enabled"
+    >
+      <mat-icon>{{
+        scraperStatus.enabled ? 'check_circle' : !scraperStatus.enabled ? 'warning' : ''
+      }}</mat-icon>
       <span>{{ scraperStatus.message }}</span>
     </div>
   }
@@ -13,37 +19,57 @@
   <div class="health-section">
     <div class="health-header">
       <h3 class="health-title">Scraping Health</h3>
-      <button class="btn btn-sm btn-outline-primary" (click)="runHealthCheck()" [disabled]="healthLoading()">
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="runHealthCheck()"
+        [disabled]="healthLoading()"
+      >
         @if (healthLoading()) {
-          <span class="spinner-border spinner-border-sm me-1"></span>
+          <mat-spinner diameter="16" class="inline-spinner" />
           Checking external APIs...
         } @else {
-          <i class="bi bi-heart-pulse me-1"></i>
+          <mat-icon class="me-1">monitor_heart</mat-icon>
           Run health check
         }
       </button>
     </div>
-    <p class="health-hint">Runs the configured reference games through IGDB search, all enrichment providers and the thumbnail download, and reports what still works.</p>
+    <p class="health-hint">
+      Runs the configured reference games through IGDB search, all enrichment providers and the
+      thumbnail download, and reports what still works.
+    </p>
 
     @if (healthError(); as healthErr) {
-      <div class="alert alert-danger mt-2">
-        <i class="bi bi-exclamation-triangle me-2"></i>
+      <div class="banner banner-error mt-2">
+        <mat-icon class="me-2">warning</mat-icon>
         {{ healthErr }}
       </div>
     }
 
     @if (healthReport(); as report) {
-      <div class="status-banner mt-2" [class.status-enabled]="report.failedCount === 0" [class.status-disabled]="report.failedCount > 0">
-        <i class="bi" [class.bi-check-circle-fill]="report.failedCount === 0" [class.bi-exclamation-triangle-fill]="report.failedCount > 0"></i>
-        <span>{{ report.okCount }}/{{ report.referenceGames.length }} reference games OK (checked {{ report.checkedAt | date:'medium' }})</span>
+      <div
+        class="status-banner mt-2"
+        [class.status-enabled]="report.failedCount === 0"
+        [class.status-disabled]="report.failedCount > 0"
+      >
+        <mat-icon>{{
+          report.failedCount === 0 ? 'check_circle' : report.failedCount > 0 ? 'warning' : ''
+        }}</mat-icon>
+        <span
+          >{{ report.okCount }}/{{ report.referenceGames.length }} reference games OK (checked
+          {{ report.checkedAt | date: 'medium' }})</span
+        >
       </div>
 
       @if (report.providers.length > 0) {
         <div class="provider-chips">
           @for (p of report.providers; track p.name) {
             <span class="provider-chip" [class.chip-ok]="p.enabled" [class.chip-off]="!p.enabled">
-              <i class="bi" [class.bi-check-circle]="p.enabled" [class.bi-x-circle]="!p.enabled"></i>
-              {{ p.name }}@if (!p.enabled) { (disabled) }
+              <mat-icon>{{ p.enabled ? 'check_circle' : !p.enabled ? 'cancel' : '' }}</mat-icon>
+              {{ p.name }}
+              @if (!p.enabled) {
+                (disabled)
+              }
             </span>
           }
         </div>
@@ -53,18 +79,27 @@
         @for (g of report.referenceGames; track g.query) {
           <div class="health-game" [class.game-ok]="g.ok" [class.game-fail]="!g.ok">
             <div class="health-game-title">
-              <i class="bi" [class.bi-check-circle-fill]="g.ok" [class.bi-x-circle-fill]="!g.ok"></i>
+              <mat-icon>{{ g.ok ? 'check_circle' : !g.ok ? 'cancel' : '' }}</mat-icon>
               <strong>{{ g.query }}</strong>
               @if (g.found) {
-                <span class="ms-1">→ {{ g.matchedName }}@if (g.rating != null) { ({{ g.rating | number:'1.0-0' }}) }</span>
+                <span class="ms-1"
+                  >→ {{ g.matchedName }}
+                  @if (g.rating != null) {
+                    ({{ g.rating | number: '1.0-0' }})
+                  }
+                </span>
               } @else {
-                <span class="badge bg-danger ms-1">not found</span>
+                <span class="mini-badge error ms-1">not found</span>
               }
               @if (g.inCatalog) {
-                <span class="badge bg-secondary ms-1">in catalog</span>
+                <span class="mini-badge neutral ms-1">in catalog</span>
               }
               @if (g.thumbnail) {
-                <span class="badge ms-1" [class.bg-success]="g.thumbnail.ok" [class.bg-danger]="!g.thumbnail.ok">
+                <span
+                  class="mini-badge ms-1"
+                  [class.bg-success]="g.thumbnail.ok"
+                  [class.bg-danger]="!g.thumbnail.ok"
+                >
                   thumbnail HTTP {{ g.thumbnail.httpStatus }}
                 </span>
               }
@@ -73,7 +108,15 @@
               <ul class="provider-checks">
                 @for (pc of g.providerChecks; track pc.provider) {
                   <li [class.check-ok]="pc.ok" [class.check-fail]="!pc.ok">
-                    <i class="bi" [class.bi-check-circle-fill]="pc.ok && pc.enriched" [class.bi-dash-circle]="pc.ok && !pc.enriched" [class.bi-x-circle-fill]="!pc.ok"></i>
+                    <mat-icon>{{
+                      pc.ok && pc.enriched
+                        ? 'check_circle'
+                        : pc.ok && !pc.enriched
+                          ? 'help'
+                          : !pc.ok
+                            ? 'cancel'
+                            : ''
+                    }}</mat-icon>
                     <strong>{{ pc.provider }}</strong>
                     @if (!pc.ok) {
                       <span class="text-danger"> — {{ pc.message }}</span>
@@ -95,40 +138,45 @@
   <!-- Search Section -->
   <div class="search-section">
     <div class="search-row">
-      <div class="search-input-wrapper">
-        <i class="bi bi-search search-icon"></i>
+      <mat-form-field appearance="outline" class="search-input-wrapper">
+        <mat-icon matPrefix class="search-icon">search</mat-icon>
         <input
+          matInput
           type="text"
-          class="form-control search-input"
           placeholder="Enter game name to search..."
           [(ngModel)]="searchQuery"
           (keyup.enter)="searchGames()"
-          [disabled]="isLoading()">
-      </div>
+          [disabled]="isLoading()"
+        />
+      </mat-form-field>
       <button
-        class="btn btn-primary search-btn"
+        mat-raised-button
+        color="primary"
+        class="search-btn"
         (click)="searchGames()"
-        [disabled]="isLoading() || !searchQuery().trim()">
+        [disabled]="isLoading() || !searchQuery().trim()"
+      >
         @if (isLoading()) {
-          <span class="spinner-border spinner-border-sm me-1"></span>
+          <mat-spinner diameter="16" class="inline-spinner" />
           Searching...
         } @else {
-          <i class="bi bi-search me-1"></i>
+          <mat-icon class="me-1">search</mat-icon>
           Search IGDB
         }
       </button>
       <button
-        class="btn btn-outline-secondary"
+        mat-stroked-button
         (click)="openIgdbLink()"
         [disabled]="!searchQuery().trim()"
-        title="Open search on IGDB website">
-        <i class="bi bi-box-arrow-up-right"></i>
+        title="Open search on IGDB website"
+      >
+        <mat-icon>open_in_new</mat-icon>
       </button>
     </div>
 
     @if (searchResults().length > 0) {
-      <button class="btn btn-sm btn-outline-secondary mt-2" (click)="clearResults()">
-        <i class="bi bi-x-circle me-1"></i>
+      <button mat-stroked-button class="mt-2" (click)="clearResults()">
+        <mat-icon class="me-1">cancel</mat-icon>
         Clear Results
       </button>
     }
@@ -136,16 +184,16 @@
 
   <!-- Success Message -->
   @if (successMessage(); as success) {
-    <div class="alert alert-success mt-3">
-      <i class="bi bi-check-circle me-2"></i>
+    <div class="banner banner-success mt-3">
+      <mat-icon class="me-2">check_circle</mat-icon>
       {{ success }}
     </div>
   }
 
   <!-- Error Message -->
   @if (errorMessage(); as error) {
-    <div class="alert alert-warning mt-3">
-      <i class="bi bi-exclamation-triangle me-2"></i>
+    <div class="banner banner-warning mt-3">
+      <mat-icon class="me-2">warning</mat-icon>
       {{ error }}
     </div>
   }
@@ -155,18 +203,22 @@
     @if (selectedGame(); as enrichedGame) {
       <!-- Game Details View -->
       <div class="game-details">
-        <button class="btn btn-sm btn-outline-secondary mb-3" (click)="clearSelection()">
-          <i class="bi bi-arrow-left me-1"></i>
+        <button mat-stroked-button class="mb-3" (click)="clearSelection()">
+          <mat-icon class="me-1">arrow_back</mat-icon>
           Back to Results
         </button>
 
         <div class="game-detail-card">
           <div class="game-detail-header">
             @if (enrichedGame.gameInfo.coverUrl) {
-              <img [src]="enrichedGame.gameInfo.coverUrl" [alt]="enrichedGame.gameInfo.name" class="game-cover-large">
+              <img
+                [src]="enrichedGame.gameInfo.coverUrl"
+                [alt]="enrichedGame.gameInfo.name"
+                class="game-cover-large"
+              />
             } @else {
               <div class="game-cover-placeholder">
-                <i class="bi bi-controller"></i>
+                <mat-icon>sports_esports</mat-icon>
               </div>
             }
             <div class="game-header-info">
@@ -177,13 +229,13 @@
                 }
                 @if (enrichedGame.gameInfo.rating) {
                   <div class="rating-badge">
-                    <i class="bi bi-star-fill"></i>
-                    {{ enrichedGame.gameInfo.rating | number:'1.0-0' }}%
+                    <mat-icon>star</mat-icon>
+                    {{ enrichedGame.gameInfo.rating | number: '1.0-0' }}%
                   </div>
                 }
                 @if (enrichedGame.inLibrary) {
                   <span class="library-badge in-library">
-                    <i class="bi bi-check-circle-fill"></i>
+                    <mat-icon>check_circle</mat-icon>
                     In Library
                   </span>
                 }
@@ -192,14 +244,17 @@
               <!-- Add to Library Button -->
               @if (!enrichedGame.inLibrary) {
                 <button
-                  class="btn btn-success add-game-btn mt-3"
+                  mat-raised-button
+                  color="primary"
+                  class="add-game-btn mt-3"
                   (click)="addGameToLibrary(enrichedGame)"
-                  [disabled]="isAdding() === enrichedGame.gameInfo.externalId">
+                  [disabled]="isAdding() === enrichedGame.gameInfo.externalId"
+                >
                   @if (isAdding() === enrichedGame.gameInfo.externalId) {
-                    <span class="spinner-border spinner-border-sm me-1"></span>
+                    <mat-spinner diameter="16" class="inline-spinner" />
                     Adding...
                   } @else {
-                    <i class="bi bi-plus-circle me-1"></i>
+                    <mat-icon class="me-1">add_circle</mat-icon>
                     Add to Library
                   }
                 </button>
@@ -241,12 +296,17 @@
               <h4>Store Links</h4>
               <div class="store-links">
                 @for (link of enrichedGame.gameInfo.storeLinks; track link.url) {
-                  <a [href]="link.url" target="_blank" rel="noopener" class="store-link-btn"
-                     [class.steam]="link.storeName === 'Steam'"
-                     [class.gog]="link.storeName === 'GOG'"
-                     [class.epic]="link.storeName === 'Epic Games'">
+                  <a
+                    [href]="link.url"
+                    target="_blank"
+                    rel="noopener"
+                    class="store-link-btn"
+                    [class.steam]="link.storeName === 'Steam'"
+                    [class.gog]="link.storeName === 'GOG'"
+                    [class.epic]="link.storeName === 'Epic Games'"
+                  >
                     @if (link.storeName === 'Steam') {
-                      <i class="bi bi-steam"></i>
+                      <mat-icon>sports_esports</mat-icon>
                     }
                     {{ link.storeName }}
                     @if (link.storeId) {
@@ -260,7 +320,8 @@
 
           <div class="game-actions mt-4">
             <small class="text-muted">
-              IGDB ID: {{ enrichedGame.gameInfo.externalId }} | Source: {{ enrichedGame.gameInfo.source }}
+              IGDB ID: {{ enrichedGame.gameInfo.externalId }} | Source:
+              {{ enrichedGame.gameInfo.source }}
               @if (enrichedGame.inLibrary && enrichedGame.matchReason) {
                 | Matched by: {{ enrichedGame.matchReason }}
               }
@@ -272,12 +333,20 @@
       <!-- Search Results List -->
       <div class="results-grid">
         @for (enrichedGame of searchResults(); track enrichedGame.gameInfo.externalId) {
-          <div class="result-card" [class.in-library]="enrichedGame.inLibrary" (click)="selectGame(enrichedGame)">
+          <div
+            class="result-card"
+            [class.in-library]="enrichedGame.inLibrary"
+            (click)="selectGame(enrichedGame)"
+          >
             @if (enrichedGame.gameInfo.coverUrl) {
-              <img [src]="enrichedGame.gameInfo.coverUrl" [alt]="enrichedGame.gameInfo.name" class="game-cover">
+              <img
+                [src]="enrichedGame.gameInfo.coverUrl"
+                [alt]="enrichedGame.gameInfo.name"
+                class="game-cover"
+              />
             } @else {
               <div class="game-cover placeholder">
-                <i class="bi bi-controller"></i>
+                <mat-icon>sports_esports</mat-icon>
               </div>
             }
             <div class="result-info">
@@ -285,7 +354,7 @@
                 <h4 class="result-name">{{ enrichedGame.gameInfo.name }}</h4>
                 @if (enrichedGame.inLibrary) {
                   <span class="library-indicator" title="Already in your library">
-                    <i class="bi bi-check-circle-fill"></i>
+                    <mat-icon>check_circle</mat-icon>
                   </span>
                 }
               </div>
@@ -295,8 +364,8 @@
                 }
                 @if (enrichedGame.gameInfo.rating) {
                   <span class="rating">
-                    <i class="bi bi-star-fill"></i>
-                    {{ enrichedGame.gameInfo.rating | number:'1.0-0' }}%
+                    <mat-icon>star</mat-icon>
+                    {{ enrichedGame.gameInfo.rating | number: '1.0-0' }}%
                   </span>
                 }
               </div>
@@ -315,14 +384,17 @@
                 </div>
                 @if (!enrichedGame.inLibrary) {
                   <button
-                    class="btn btn-sm btn-success add-btn"
+                    mat-raised-button
+                    color="primary"
+                    class="add-btn"
                     (click)="addGameToLibrary(enrichedGame, $event)"
                     [disabled]="isAdding() === enrichedGame.gameInfo.externalId"
-                    title="Add to library">
+                    title="Add to library"
+                  >
                     @if (isAdding() === enrichedGame.gameInfo.externalId) {
-                      <span class="spinner-border spinner-border-sm"></span>
+                      <mat-spinner diameter="16" class="inline-spinner" />
                     } @else {
-                      <i class="bi bi-plus"></i>
+                      <mat-icon>add</mat-icon>
                     }
                   </button>
                 }

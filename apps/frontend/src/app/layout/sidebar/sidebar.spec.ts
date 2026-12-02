@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {describe, beforeEach, it} from "vitest";
+import { describe, beforeEach, it } from 'vitest';
 import { Sidebar } from './sidebar';
-import {provideRouter} from '@angular/router';
+import { provideRouter } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('Sidebar', () => {
   let component: Sidebar;
@@ -10,9 +11,8 @@ describe('Sidebar', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Sidebar],
-      providers: [provideRouter([])]
-    })
-    .compileComponents();
+      providers: [provideRouter([]), provideNoopAnimations()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Sidebar);
     component = fixture.componentInstance;

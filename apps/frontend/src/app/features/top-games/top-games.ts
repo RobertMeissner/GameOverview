@@ -1,15 +1,12 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
-import {DecimalPipe} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {CollectionEntry} from '../../domain/entities/CollectionEntry';
-import {GamesService} from '../../services/games.service';
-import {formatPlaytimeHours} from '../../shared/formatters';
-import {epicSearchUrl, gogSearchUrl, hltbSearchUrl, steamSearchUrl} from '../../shared/store-links';
-import {gameFlagsOf} from '../../domain/entities/GameFlags';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CollectionEntry } from '../../domain/entities/CollectionEntry';
+import { GamesService } from '../../services/games.service';
+import { gameFlagsOf } from '../../domain/entities/GameFlags';
+import { GameCard } from '../../shared/game-card/game-card';
 
 @Component({
   selector: 'app-top-games',
-  imports: [FormsModule, DecimalPipe],
+  imports: [GameCard],
   templateUrl: './top-games.html',
   styleUrl: './top-games.scss',
 })
@@ -24,11 +21,12 @@ export class TopGames implements OnInit {
 
   protected topGames(): void {
     this.gamesService.getTopGames().subscribe({
-      next: games => {
+      next: (games) => {
         this.games.set(games);
-      }, error: err => {
-        console.log(err)
-      }
+      },
+      error: (err) => {
+        console.log(err);
+      },
     });
   }
 
@@ -39,16 +37,9 @@ export class TopGames implements OnInit {
         // Refresh the top games list since flagged games may no longer qualify
         this.topGames();
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
+      },
     });
   }
-
-  protected readonly getSteamSearchUrl = steamSearchUrl;
-  protected readonly getGogSearchUrl = gogSearchUrl;
-  protected readonly getEpicSearchUrl = epicSearchUrl;
-  protected readonly getHltbSearchUrl = hltbSearchUrl;
-
-  protected readonly formatPlaytime = formatPlaytimeHours;
 }

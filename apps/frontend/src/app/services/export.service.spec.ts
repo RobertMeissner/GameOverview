@@ -1,8 +1,8 @@
-import {TestBed} from '@angular/core/testing';
-import {describe, beforeEach, it, expect, vi} from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { describe, beforeEach, it, expect, vi } from 'vitest';
 
-import {ExportService} from './export.service';
-import {CollectionEntry} from '../domain/entities/CollectionEntry';
+import { ExportService } from './export.service';
+import { CollectionEntry } from '../domain/entities/CollectionEntry';
 
 describe('ExportService', () => {
   let service: ExportService;
@@ -56,7 +56,7 @@ describe('ExportService', () => {
 
     it('should format unplayed game with empty checkbox', () => {
       const games: CollectionEntry[] = [
-        createMockGame({name: 'Unplayed Game', markedAsPlayed: false}),
+        createMockGame({ name: 'Unplayed Game', markedAsPlayed: false }),
       ];
 
       const result = service.generateMarkdown(games);
@@ -66,7 +66,7 @@ describe('ExportService', () => {
 
     it('should format played game with checked checkbox', () => {
       const games: CollectionEntry[] = [
-        createMockGame({name: 'Played Game', markedAsPlayed: true}),
+        createMockGame({ name: 'Played Game', markedAsPlayed: true }),
       ];
 
       const result = service.generateMarkdown(games);
@@ -76,15 +76,15 @@ describe('ExportService', () => {
 
     it('should sort games by rating descending', () => {
       const games: CollectionEntry[] = [
-        createMockGame({id: '1', name: 'Low Rated', rating: 50}),
-        createMockGame({id: '2', name: 'High Rated', rating: 90}),
-        createMockGame({id: '3', name: 'Medium Rated', rating: 70}),
+        createMockGame({ id: '1', name: 'Low Rated', rating: 50 }),
+        createMockGame({ id: '2', name: 'High Rated', rating: 90 }),
+        createMockGame({ id: '3', name: 'Medium Rated', rating: 70 }),
       ];
 
       const result = service.generateMarkdown(games);
 
       const lines = result.split('\n');
-      const gameLines = lines.filter(line => line.startsWith('- ['));
+      const gameLines = lines.filter((line) => line.startsWith('- ['));
 
       expect(gameLines[0]).toContain('High Rated');
       expect(gameLines[1]).toContain('Medium Rated');
@@ -93,15 +93,15 @@ describe('ExportService', () => {
 
     it('should sort games alphabetically when ratings are equal', () => {
       const games: CollectionEntry[] = [
-        createMockGame({id: '1', name: 'Zelda', rating: 80}),
-        createMockGame({id: '2', name: 'Alpha', rating: 80}),
-        createMockGame({id: '3', name: 'Mario', rating: 80}),
+        createMockGame({ id: '1', name: 'Zelda', rating: 80 }),
+        createMockGame({ id: '2', name: 'Alpha', rating: 80 }),
+        createMockGame({ id: '3', name: 'Mario', rating: 80 }),
       ];
 
       const result = service.generateMarkdown(games);
 
       const lines = result.split('\n');
-      const gameLines = lines.filter(line => line.startsWith('- ['));
+      const gameLines = lines.filter((line) => line.startsWith('- ['));
 
       expect(gameLines[0]).toContain('Alpha');
       expect(gameLines[1]).toContain('Mario');
@@ -110,8 +110,8 @@ describe('ExportService', () => {
 
     it('should separate backlog games into their own section', () => {
       const games: CollectionEntry[] = [
-        createMockGame({id: '1', name: 'Regular Game', markedForLater: false}),
-        createMockGame({id: '2', name: 'Backlog Game', markedForLater: true}),
+        createMockGame({ id: '1', name: 'Regular Game', markedForLater: false }),
+        createMockGame({ id: '2', name: 'Backlog Game', markedForLater: true }),
       ];
 
       const result = service.generateMarkdown(games);
@@ -130,7 +130,7 @@ describe('ExportService', () => {
 
     it('should not include backlog section when no backlog games', () => {
       const games: CollectionEntry[] = [
-        createMockGame({name: 'Regular Game', markedForLater: false}),
+        createMockGame({ name: 'Regular Game', markedForLater: false }),
       ];
 
       const result = service.generateMarkdown(games);
@@ -141,23 +141,21 @@ describe('ExportService', () => {
 
     it('should sort backlog games by rating then name', () => {
       const games: CollectionEntry[] = [
-        createMockGame({id: '1', name: 'Backlog Low', rating: 50, markedForLater: true}),
-        createMockGame({id: '2', name: 'Backlog High', rating: 90, markedForLater: true}),
+        createMockGame({ id: '1', name: 'Backlog Low', rating: 50, markedForLater: true }),
+        createMockGame({ id: '2', name: 'Backlog High', rating: 90, markedForLater: true }),
       ];
 
       const result = service.generateMarkdown(games);
 
       const backlogSection = result.split('# Backlog')[1];
-      const lines = backlogSection.split('\n').filter(line => line.startsWith('- ['));
+      const lines = backlogSection.split('\n').filter((line) => line.startsWith('- ['));
 
       expect(lines[0]).toContain('Backlog High');
       expect(lines[1]).toContain('Backlog Low');
     });
 
     it('should handle games with special characters in names', () => {
-      const games: CollectionEntry[] = [
-        createMockGame({name: 'Game: The Sequel (2024)'}),
-      ];
+      const games: CollectionEntry[] = [createMockGame({ name: 'Game: The Sequel (2024)' })];
 
       const result = service.generateMarkdown(games);
 
@@ -165,9 +163,7 @@ describe('ExportService', () => {
     });
 
     it('should end with a newline', () => {
-      const games: CollectionEntry[] = [
-        createMockGame({name: 'Test Game'}),
-      ];
+      const games: CollectionEntry[] = [createMockGame({ name: 'Test Game' })];
 
       const result = service.generateMarkdown(games);
 
@@ -177,13 +173,15 @@ describe('ExportService', () => {
 
   describe('exportToMarkdown()', () => {
     it('should create and click a download link', () => {
-      const games: CollectionEntry[] = [
-        createMockGame({name: 'Test Game'}),
-      ];
+      const games: CollectionEntry[] = [createMockGame({ name: 'Test Game' })];
 
       const createElementSpy = vi.spyOn(document, 'createElement');
-      const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
-      const removeChildSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
+      const appendChildSpy = vi
+        .spyOn(document.body, 'appendChild')
+        .mockImplementation(() => null as any);
+      const removeChildSpy = vi
+        .spyOn(document.body, 'removeChild')
+        .mockImplementation(() => null as any);
 
       const mockLink = {
         href: '',

@@ -1,5 +1,14 @@
-<app-sidebar (collapsedChange)="onSidebarCollapsedChange($event)"/>
-
-<div class="main-content" [class.sidebar-collapsed]="isSidebarCollapsed()">
-  <router-outlet/>
-</div>
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav
+    class="app-sidenav"
+    [class.collapsed]="isSidebarCollapsed()"
+    mode="side"
+    [opened]="true"
+    fixedInViewport
+  >
+    <app-sidebar (collapsedChange)="onSidebarCollapsedChange($event)" />
+  </mat-sidenav>
+  <mat-sidenav-content class="layout-content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

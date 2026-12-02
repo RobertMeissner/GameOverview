@@ -1,15 +1,28 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
-import {DecimalPipe} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {CollectionEntry} from '../../domain/entities/CollectionEntry';
-import {GamesService} from '../../services/games.service';
-import {formatPlaytimeHours} from '../../shared/formatters';
-import {epicSearchUrl, gogSearchUrl, hltbSearchUrl, steamSearchUrl} from '../../shared/store-links';
-import {gameFlagsOf} from '../../domain/entities/GameFlags';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
+import { CollectionEntry } from '../../domain/entities/CollectionEntry';
+import { GamesService } from '../../services/games.service';
+import { gameFlagsOf } from '../../domain/entities/GameFlags';
+import { GameCard } from '../../shared/game-card/game-card';
 
 @Component({
   selector: 'app-short-games',
-  imports: [FormsModule, DecimalPipe],
+  imports: [
+    FormsModule,
+    GameCard,
+    MatCardModule,
+    MatSliderModule,
+    MatCheckboxModule,
+    MatButtonToggleModule,
+    MatProgressSpinnerModule,
+    MatIconModule,
+  ],
   templateUrl: './short-games.html',
   styleUrl: './short-games.scss',
 })
@@ -33,14 +46,14 @@ export class ShortGames implements OnInit {
     this.loading.set(true);
     const maxHours = this.noTimeLimit() ? Infinity : this.maxHours();
     this.gamesService.getShortGoodGames(maxHours, this.minRating()).subscribe({
-      next: games => {
+      next: (games) => {
         this.games.set(this.sortGames(games));
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -49,7 +62,7 @@ export class ShortGames implements OnInit {
   }
 
   onSortChange(): void {
-    this.games.update(games => this.sortGames([...games]));
+    this.games.update((games) => this.sortGames([...games]));
   }
 
   private sortGames(games: CollectionEntry[]): CollectionEntry[] {
@@ -69,20 +82,13 @@ export class ShortGames implements OnInit {
     this.gamesService.updateGameFlags(game.id, updates).subscribe({
       next: () => {
         // Update local signal to trigger reactive updates
-        this.games.update(games => games.map(g =>
-          g.id === game.id ? {...g, ...updates} : g
-        ));
+        this.games.update((games) =>
+          games.map((g) => (g.id === game.id ? { ...g, ...updates } : g)),
+        );
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
+      },
     });
   }
-
-  protected readonly getSteamSearchUrl = steamSearchUrl;
-  protected readonly getGogSearchUrl = gogSearchUrl;
-  protected readonly getEpicSearchUrl = epicSearchUrl;
-  protected readonly getHltbSearchUrl = hltbSearchUrl;
-
-  protected readonly formatPlaytime = formatPlaytimeHours;
 }
