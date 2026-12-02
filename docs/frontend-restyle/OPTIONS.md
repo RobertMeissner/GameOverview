@@ -8,11 +8,11 @@ routes).
 
 Three restyle directions were prototyped as static mockups (same shell + catalog view):
 
-| Option | Mockup | Light | Dark |
-|--------|--------|-------|------|
-| A — Angular Material (M3) | [option-a-material.html](option-a-material.html) | ![A light](screenshots/option-a-light.png) | ![A dark](screenshots/option-a-dark.png) |
-| B — Custom M3-inspired (no new deps) | [option-b-custom-m3.html](option-b-custom-m3.html) | ![B light](screenshots/option-b-light.png) | ![B dark](screenshots/option-b-dark.png) |
-| C — Bootstrap polish (minimal change) | [option-c-bootstrap-polish.html](option-c-bootstrap-polish.html) | ![C light](screenshots/option-c-light.png) | ![C dark](screenshots/option-c-dark.png) |
+| Option | Mockup |
+|--------|--------|
+| A — Angular Material (M3) | [option-a-material.html](option-a-material.html) |
+| B — Custom M3-inspired (no new deps) | [option-b-custom-m3.html](option-b-custom-m3.html) |
+| C — Bootstrap polish (minimal change) | [option-c-bootstrap-polish.html](option-c-bootstrap-polish.html) |
 
 ## Option A — Angular Material (Material 3)
 
@@ -92,7 +92,3 @@ The migration to Angular Material (M3) is done:
 - All other views migrated to Material controls: `mat-raised-button`/`mat-stroked-button`,
   `mat-form-field` + `matInput`/`mat-select`, `mat-slider`, `mat-radio-button`,
   `mat-progress-bar`, `mat-spinner`, `mat-button-toggle-group`, `mat-chip-option`
-
-Screenshots of the migrated app (mocked API): ![light](screenshots/migrated-catalog-light.png)
-![dark](screenshots/migrated-catalog-dark.png)
-![collapsed rail](screenshots/migrated-catalog-collapsed.png)
