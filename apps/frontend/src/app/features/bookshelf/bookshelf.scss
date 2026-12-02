@@ -1,0 +1,364 @@
+.bookshelf-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.section-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+}
+
+.variant-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.variant-tab {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.active {
+    background: var(--electric-violet);
+    border-color: var(--electric-violet);
+    color: #fff;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--text-secondary);
+
+  mat-icon {
+    font-size: 3rem;
+    height: 3rem;
+    width: 3rem;
+  }
+}
+
+.shelf-view {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.shelf {
+  display: flex;
+  flex-direction: column;
+}
+
+.shelf-books {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 160px;
+  padding: 0 1rem;
+}
+
+.shelf-plank {
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--bg-hover),
+    var(--bg-secondary) 40%,
+    var(--border-color)
+  );
+  border-top: 1px solid var(--bg-hover);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.shelf-label {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+// --- Variant 1: spines ---
+.book-spine {
+  position: relative;
+  width: 46px;
+  min-height: 110px;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(
+    to right,
+    oklch(45% 0.18 var(--spine-hue)) 0%,
+    oklch(55% 0.22 var(--spine-hue)) 12%,
+    oklch(48% 0.2 var(--spine-hue)) 100%
+  );
+  box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  &.selected {
+    transform: translateY(-16px);
+    outline: 2px solid var(--electric-violet);
+  }
+}
+
+.spine-title {
+  position: absolute;
+  inset: 8px 0;
+  writing-mode: vertical-rl;
+  font-size: 0.72rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spine-rating {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+// --- Variant 2: covers ---
+.book-case {
+  position: relative;
+  width: 110px;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-secondary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &:hover {
+    transform: translateY(-12px) rotate(-1.5deg);
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  &.selected {
+    transform: translateY(-18px);
+    outline: 3px solid var(--electric-violet);
+  }
+}
+
+.case-rating {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+// --- Variant 3: rails ---
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rail-nav {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.rail-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.rail {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0.75rem 0.5rem 0;
+  scroll-behavior: smooth;
+  border-bottom: 10px solid var(--bg-secondary);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25) inset;
+}
+
+.rail-book {
+  flex: 0 0 auto;
+  width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease;
+
+  img {
+    width: 130px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  &:hover {
+    transform: translateY(-8px);
+  }
+
+  &.selected img {
+    outline: 3px solid var(--electric-violet);
+  }
+}
+
+.rail-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-rating {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.bookend {
+  flex: 0 0 auto;
+  width: 12px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--border-color), var(--bg-hover));
+}
+
+// --- Detail views ---
+.detail-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  overflow-y: auto;
+  padding: 1.25rem;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow-hover);
+  z-index: 1000;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+}
+
+.modal-book {
+  position: relative;
+  width: min(420px, 100vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: var(--bg-primary);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.close-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+@media (max-width: 768px) {
+  .shelf-books {
+    min-height: 120px;
+  }
+
+  .book-spine {
+    width: 38px;
+  }
+
+  .book-case {
+    width: 88px;
+  }
+}

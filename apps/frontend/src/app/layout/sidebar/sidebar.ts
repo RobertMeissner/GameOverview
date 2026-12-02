@@ -19,6 +19,7 @@ export class Sidebar {
     { path: '/top-games', label: 'Top Games', icon: 'trophy' },
     { path: '/short-games', label: 'Short & Good', icon: 'hourglass_top' },
     { path: '/backlog', label: 'Backlog', icon: 'history' },
+    { path: '/shelf', label: 'Bookshelf', icon: 'menu_book' },
   ]);
 
   protected manageItems = signal<NavItem[]>([

@@ -25,6 +25,11 @@ export const routes: Routes = [
         path: 'backlog',
         loadComponent: () => import('./features/backlog/backlog').then((m) => m.Backlog),
       },
+      { path: 'shelf', redirectTo: 'shelf/spines', pathMatch: 'full' },
+      {
+        path: 'shelf/:variant',
+        loadComponent: () => import('./features/bookshelf/bookshelf').then((m) => m.Bookshelf),
+      },
       {
         path: 'stores',
         loadComponent: () =>
