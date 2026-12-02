@@ -74,3 +74,25 @@ Independent of the visual library:
 maintained, accessible component library; **Option B** if bundle size / zero-dependency is
 preferred. Both fix the chevron toggle and nav grouping; C is only worth it if no restyle
 beyond the shell is wanted.
+
+## Status: Option A implemented
+
+The migration to Angular Material (M3) is done:
+
+- `@angular/material` + `@angular/cdk` 22.x, Bootstrap removed; Roboto + Material Symbols via
+  `src/index.html`
+- Vibrant M3 theme in `src/styles.scss`: custom electric-violet/fuchsia primary palette with
+  magenta tertiary (light) / rose tertiary (dark), driven by the existing `ThemeService`
+  (`data-theme` attribute), with legacy CSS vars bridged to `--mat-sys-*` tokens
+- Shell: `mat-sidenav` with grouped nav (Library / Manage), `mat-icon-button`
+  `chevron_left`/`chevron_right` toggle (collapses to an icon rail), dead `/settings` and
+  `/about` entries removed
+- Shared components: `shared/game-card`, `shared/store-links`, `shared/game-flags`
+  (`mat-card`, `mat-checkbox`), reused by Catalog / Top Games / Short & Good / Backlog
+- All other views migrated to Material controls: `mat-raised-button`/`mat-stroked-button`,
+  `mat-form-field` + `matInput`/`mat-select`, `mat-slider`, `mat-radio-button`,
+  `mat-progress-bar`, `mat-spinner`, `mat-button-toggle-group`, `mat-chip-option`
+
+Screenshots of the migrated app (mocked API): ![light](screenshots/migrated-catalog-light.png)
+![dark](screenshots/migrated-catalog-dark.png)
+![collapsed rail](screenshots/migrated-catalog-collapsed.png)

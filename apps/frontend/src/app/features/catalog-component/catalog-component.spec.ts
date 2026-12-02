@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import {describe, beforeEach, it, vi, MockedObject} from "vitest";
+import { describe, beforeEach, it, vi, MockedObject } from 'vitest';
 
 import { CatalogComponent } from './catalog-component';
 import { GamesService } from '../../services/games.service';

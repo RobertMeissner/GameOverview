@@ -100,7 +100,9 @@ describe('GamesService', () => {
         // then
         expect(games.length).toBe(1);
         // Thumbnail URL should be transformed to cached endpoint
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${mockCollectionEntry.id}`);
+        expect(games[0].thumbnailUrl).toBe(
+          `${environment.apiUrl}/thumbnails/${mockCollectionEntry.id}`,
+        );
         expect(games[0].name).toBe(mockCollectionEntry.name);
       });
 
@@ -108,7 +110,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
 
@@ -159,7 +161,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/top` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);
@@ -187,7 +189,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/games/${gameId}` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('PATCH');
       expect(req.request.body).toEqual(flags);
@@ -222,7 +224,9 @@ describe('GamesService', () => {
       // when
       service.getAdminGames().subscribe((games) => {
         expect(games.length).toBe(1);
-        expect(games[0].thumbnailUrl).toBe(`${environment.apiUrl}/thumbnails/${mockAdminGameEntry.id}`);
+        expect(games[0].thumbnailUrl).toBe(
+          `${environment.apiUrl}/thumbnails/${mockAdminGameEntry.id}`,
+        );
         expect(games[0].steamAppId).toBe(413150);
         expect(games[0].gogId).toBe(1453375253);
         expect(games[0].metacriticScore).toBe(89);
@@ -232,7 +236,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/admin` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);
@@ -271,7 +275,7 @@ describe('GamesService', () => {
       const req = httpMock.expectOne(
         (request) =>
           request.url === `${environment.apiUrl}/collection/backlog` &&
-          request.params.get('userId') === environment.userId
+          request.params.get('userId') === environment.userId,
       );
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse);

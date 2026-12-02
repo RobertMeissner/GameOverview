@@ -1,21 +1,28 @@
 <div class="enrichment-container">
   <h2 class="section-title">
-    <i class="bi bi-stars me-2"></i>
+    <mat-icon class="me-2">auto_awesome</mat-icon>
     Game Data Enrichment
   </h2>
 
-  <div class="enrichment-card">
-    <div class="card-body">
+  <mat-card appearance="outlined" class="enrichment-card">
+    <mat-card-content>
       <p class="description">
-        Cycle through all games in your catalog and enrich them with data from external sources like Steam, Metacritic, HLTB, and more.
+        Cycle through all games in your catalog and enrich them with data from external sources like
+        Steam, Metacritic, HLTB, and more.
       </p>
 
       <div class="providers-section mb-4">
         <h5>Available Providers</h5>
         <div class="providers-list">
           @for (provider of providers(); track provider.name) {
-            <div class="provider-item" [class.enabled]="provider.enabled" [class.disabled]="!provider.enabled">
-              <i class="bi" [class.bi-check-circle-fill]="provider.enabled" [class.bi-x-circle]="!provider.enabled"></i>
+            <div
+              class="provider-item"
+              [class.enabled]="provider.enabled"
+              [class.disabled]="!provider.enabled"
+            >
+              <mat-icon>{{
+                provider.enabled ? 'check_circle' : !provider.enabled ? 'cancel' : ''
+              }}</mat-icon>
               <span class="provider-name">{{ provider.name }}</span>
               <span class="provider-status">{{ provider.enabled ? 'Enabled' : 'Disabled' }}</span>
             </div>
@@ -23,28 +30,26 @@
         </div>
       </div>
 
-      <button
-        class="btn btn-primary"
-        (click)="enrichAllGames()"
-        [disabled]="enriching()"
-      >
+      <button mat-raised-button color="primary" (click)="enrichAllGames()" [disabled]="enriching()">
         @if (enriching()) {
-          <span class="spinner-border spinner-border-sm me-2"></span>
+          <mat-spinner diameter="16" class="inline-spinner" />
           Enriching Games...
         } @else {
-          <i class="bi bi-arrow-repeat me-2"></i>
+          <mat-icon class="me-2">autorenew</mat-icon>
           Enrich All Games
         }
       </button>
-    </div>
-  </div>
+    </mat-card-content>
+  </mat-card>
 
   @if (enrichmentResult()) {
-    <div class="result-card mt-4"
-         [class.alert-success]="enrichmentResult()!.enriched > 0"
-         [class.alert-warning]="enrichmentResult()!.enriched === 0">
+    <div
+      class="result-card mt-4 banner"
+      [class.banner-success]="enrichmentResult()!.enriched > 0"
+      [class.banner-warning]="enrichmentResult()!.enriched === 0"
+    >
       <h4 class="result-title">
-        <i class="bi bi-check-circle me-2"></i>Enrichment Complete
+        <mat-icon class="me-2">check_circle</mat-icon>Enrichment Complete
       </h4>
 
       <div class="result-stats">
@@ -67,8 +72,10 @@
       <p class="result-message mt-2">{{ enrichmentResult()!.message }}</p>
 
       @if (enrichmentResult()!.details && enrichmentResult()!.details.length > 0) {
-        <button class="btn btn-sm btn-outline-secondary mt-3" (click)="toggleDetails()">
-          <i class="bi" [class.bi-chevron-down]="!showDetails()" [class.bi-chevron-up]="showDetails()"></i>
+        <button mat-stroked-button class="mt-3" (click)="toggleDetails()">
+          <mat-icon>{{
+            !showDetails() ? 'expand_more' : showDetails() ? 'expand_less' : ''
+          }}</mat-icon>
           {{ showDetails() ? 'Hide' : 'Show' }} Details
         </button>
 
@@ -78,11 +85,14 @@
               @if (detail.enriched) {
                 <div class="detail-item">
                   <div class="detail-header">
-                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <mat-icon class="text-success me-2">check_circle</mat-icon>
                     <strong>{{ detail.gameName }}</strong>
                   </div>
                   <div class="detail-body">
-                    <span class="badge bg-secondary me-1" *ngFor="let provider of detail.providersUsed">
+                    <span
+                      class="mini-badge neutral me-1"
+                      *ngFor="let provider of detail.providersUsed"
+                    >
                       {{ provider }}
                     </span>
                     <small class="text-muted d-block mt-1">{{ detail.message }}</small>
@@ -97,9 +107,11 @@
   }
 
   <div class="info-section mt-4">
-    <h5><i class="bi bi-info-circle me-2"></i>About Enrichment</h5>
+    <h5><mat-icon class="me-2">info</mat-icon>About Enrichment</h5>
     <ul>
-      <li>Enrichment uses existing game identifiers (like Steam App ID) to fetch additional data</li>
+      <li>
+        Enrichment uses existing game identifiers (like Steam App ID) to fetch additional data
+      </li>
       <li>Only games with matching identifiers will be enriched</li>
       <li>Data from enabled providers will be added automatically</li>
       <li>This process may take several minutes for large catalogs</li>

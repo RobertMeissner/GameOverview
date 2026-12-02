@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {describe, beforeEach, it} from "vitest";
+import { describe, beforeEach, it } from 'vitest';
 import { TopGames } from './top-games';
 
 describe('TopGames', () => {
@@ -8,9 +8,8 @@ describe('TopGames', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TopGames]
-    })
-    .compileComponents();
+      imports: [TopGames],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TopGames);
     component = fixture.componentInstance;

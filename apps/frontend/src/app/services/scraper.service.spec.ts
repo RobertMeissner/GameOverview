@@ -13,7 +13,7 @@ describe('ScraperService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(ScraperService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -28,7 +28,7 @@ describe('ScraperService', () => {
       checkedAt: '2026-11-19T15:00:00Z',
       providers: [
         { name: 'igdb', enabled: true },
-        { name: 'hltb', enabled: true }
+        { name: 'hltb', enabled: true },
       ],
       referenceGames: [
         {
@@ -39,18 +39,18 @@ describe('ScraperService', () => {
           rating: 92,
           inCatalog: true,
           providerChecks: [
-            { provider: 'hltb', ok: true, enriched: true, message: 'Enriched with HLTB data' }
+            { provider: 'hltb', ok: true, enriched: true, message: 'Enriched with HLTB data' },
           ],
           thumbnail: { attempted: true, httpStatus: 200, ok: true },
-          ok: true
-        }
+          ok: true,
+        },
       ],
       okCount: 1,
-      failedCount: 0
+      failedCount: 0,
     };
 
     let result: ScrapeHealthReport | undefined;
-    service.getHealth().subscribe(r => (result = r));
+    service.getHealth().subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/scraper/health`);
     expect(req.request.method).toBe('GET');

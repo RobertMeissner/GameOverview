@@ -1,6 +1,6 @@
 <div class="store-dashboard">
   <header class="dashboard-header">
-    <h1><i class="bi bi-shop"></i> Store Dashboard</h1>
+    <h1><mat-icon>storefront</mat-icon> Store Dashboard</h1>
     <p class="subtitle">Manage your game library across multiple stores</p>
   </header>
 
@@ -15,9 +15,9 @@
   <!-- Error State -->
   @if (errorMessage()) {
     <div class="error-state">
-      <i class="bi bi-exclamation-triangle"></i>
+      <mat-icon>warning</mat-icon>
       <p>{{ errorMessage() }}</p>
-      <button class="btn btn-primary" (click)="loadStats()">Retry</button>
+      <button mat-raised-button color="primary" (click)="loadStats()">Retry</button>
     </div>
   }
 
@@ -26,7 +26,7 @@
     <div class="stats-overview">
       <div class="stat-card total">
         <div class="stat-icon">
-          <i class="bi bi-collection"></i>
+          <mat-icon>collections</mat-icon>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.totalGames }}</span>
@@ -36,60 +36,52 @@
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.steam.storeUrl)">
         <div class="stat-icon steam">
-          <i class="bi bi-steam"></i>
+          <mat-icon>sports_esports</mat-icon>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.steam.count }}</span>
           <span class="stat-label">Steam</span>
-          <div class="progress-bar">
-            <div class="progress" [style.width.%]="getPercentage(stats()!.steam.count)"></div>
-          </div>
+          <mat-progress-bar mode="determinate" [value]="getPercentage(stats()!.steam.count)" />
         </div>
       </div>
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.gog.storeUrl)">
         <div class="stat-icon gog">
-          <i class="bi bi-box-seam"></i>
+          <mat-icon>inventory_2</mat-icon>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.gog.count }}</span>
           <span class="stat-label">GOG</span>
-          <div class="progress-bar">
-            <div class="progress" [style.width.%]="getPercentage(stats()!.gog.count)"></div>
-          </div>
+          <mat-progress-bar mode="determinate" [value]="getPercentage(stats()!.gog.count)" />
         </div>
       </div>
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.epic.storeUrl)">
         <div class="stat-icon epic">
-          <i class="bi bi-controller"></i>
+          <mat-icon>sports_esports</mat-icon>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.epic.count }}</span>
           <span class="stat-label">Epic Games</span>
-          <div class="progress-bar">
-            <div class="progress" [style.width.%]="getPercentage(stats()!.epic.count)"></div>
-          </div>
+          <mat-progress-bar mode="determinate" [value]="getPercentage(stats()!.epic.count)" />
         </div>
       </div>
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.metacritic.storeUrl)">
         <div class="stat-icon metacritic">
-          <i class="bi bi-bar-chart-fill"></i>
+          <mat-icon>bar_chart</mat-icon>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.metacritic.count }}</span>
           <span class="stat-label">With Metacritic</span>
-          <div class="progress-bar">
-            <div class="progress" [style.width.%]="getPercentage(stats()!.metacritic.count)"></div>
-          </div>
+          <mat-progress-bar mode="determinate" [value]="getPercentage(stats()!.metacritic.count)" />
         </div>
       </div>
 
       @if (stats()!.gamesWithoutStore > 0) {
         <div class="stat-card warning">
           <div class="stat-icon">
-            <i class="bi bi-question-circle"></i>
+            <mat-icon>help</mat-icon>
           </div>
           <div class="stat-content">
             <span class="stat-value">{{ stats()!.gamesWithoutStore }}</span>
@@ -102,35 +94,53 @@
 
   <!-- Import Section -->
   <section class="import-section">
-    <h2><i class="bi bi-cloud-arrow-up"></i> Import Games</h2>
+    <h2><mat-icon>cloud_upload</mat-icon> Import Games</h2>
 
     @if (importMode() === 'none') {
       <div class="import-options">
         <div class="import-card" (click)="showBulkImport()">
-          <i class="bi bi-file-text"></i>
+          <mat-icon>description</mat-icon>
           <h3>Bulk Import</h3>
           <p>Import multiple games from a text list or JSON</p>
         </div>
       </div>
 
       <div class="console-scripts">
-        <h3><i class="bi bi-terminal"></i> Browser Console Scripts</h3>
-        <p>Copy these scripts and run them in your browser console on the respective store websites:</p>
+        <h3><mat-icon>terminal</mat-icon> Browser Console Scripts</h3>
+        <p>
+          Copy these scripts and run them in your browser console on the respective store websites:
+        </p>
         <div class="script-buttons">
-          <button class="btn btn-steam" (click)="copyConsoleScript('steam')">
-            <i class="bi bi-steam"></i> Steam Library
+          <button
+            mat-stroked-button
+            class="store-btn store-steam"
+            (click)="copyConsoleScript('steam')"
+          >
+            <mat-icon>sports_esports</mat-icon> Steam Library
           </button>
-          <button class="btn btn-steam" (click)="copyConsoleScript('steam-licenses')">
-            <i class="bi bi-steam"></i> Steam Licenses
+          <button
+            mat-stroked-button
+            class="store-btn store-steam"
+            (click)="copyConsoleScript('steam-licenses')"
+          >
+            <mat-icon>sports_esports</mat-icon> Steam Licenses
           </button>
-          <button class="btn btn-steam" (click)="copyConsoleScript('steam-family')">
-            <i class="bi bi-steam"></i> Steam Family
+          <button
+            mat-stroked-button
+            class="store-btn store-steam"
+            (click)="copyConsoleScript('steam-family')"
+          >
+            <mat-icon>sports_esports</mat-icon> Steam Family
           </button>
-          <button class="btn btn-gog" (click)="copyConsoleScript('gog')">
-            <i class="bi bi-box-seam"></i> GOG Script
+          <button mat-stroked-button class="store-btn store-gog" (click)="copyConsoleScript('gog')">
+            <mat-icon>inventory_2</mat-icon> GOG Script
           </button>
-          <button class="btn btn-epic" (click)="copyConsoleScript('epic')">
-            <i class="bi bi-controller"></i> Epic Script
+          <button
+            mat-stroked-button
+            class="store-btn store-epic"
+            (click)="copyConsoleScript('epic')"
+          >
+            <mat-icon>sports_esports</mat-icon> Epic Script
           </button>
         </div>
       </div>
@@ -140,49 +150,54 @@
       <div class="bulk-import">
         <div class="import-header">
           <h3>Bulk Import Games</h3>
-          <button class="btn btn-text" (click)="cancelImport()">
-            <i class="bi bi-x-lg"></i> Cancel
-          </button>
+          <button mat-button (click)="cancelImport()"><mat-icon>close</mat-icon> Cancel</button>
         </div>
 
         <div class="import-form">
-          <div class="form-group">
-            <label for="store-select">Select Store</label>
-            <select id="store-select" [(ngModel)]="selectedStore" [ngModelOptions]="{standalone: true}">
-              <option value="steam">Steam</option>
-              <option value="gog">GOG</option>
-              <option value="epic">Epic Games</option>
-              <option value="steam-family">Steam Family Sharing</option>
-            </select>
-          </div>
+          <mat-form-field appearance="outline">
+            <mat-label>Select Store</mat-label>
+            <mat-select
+              id="store-select"
+              [(ngModel)]="selectedStore"
+              [ngModelOptions]="{ standalone: true }"
+            >
+              <mat-option value="steam">Steam</mat-option>
+              <mat-option value="gog">GOG</mat-option>
+              <mat-option value="epic">Epic Games</mat-option>
+              <mat-option value="steam-family">Steam Family Sharing</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-          <div class="form-group">
-            <label for="games-input">Games (one per line, plain text or JSON)</label>
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Games (one per line, plain text or JSON)</mat-label>
             <textarea
               id="games-input"
+              matInput
               [(ngModel)]="bulkImportText"
-              [ngModelOptions]="{standalone: true}"
-              placeholder="Game Name 1
+              [ngModelOptions]="{ standalone: true }"
+              placeholder='Game Name 1
 Game Name 2
-{&quot;name&quot;: &quot;Game 3&quot;, &quot;storeId&quot;: &quot;123&quot;}
-..."
+{"name": "Game 3", "storeId": "123"}
+...'
               rows="10"
             ></textarea>
-            <small class="help-text">
-              Enter game names (one per line) or JSON objects with name, storeId, storeLink, thumbnailUrl
-            </small>
-          </div>
+            <mat-hint
+              >Enter game names (one per line) or JSON objects with name, storeId, storeLink,
+              thumbnailUrl</mat-hint
+            >
+          </mat-form-field>
 
           <div class="import-actions">
             <button
-              class="btn btn-primary"
+              mat-raised-button
+              color="primary"
               (click)="importGames()"
               [disabled]="isImporting() || !bulkImportText().trim()"
             >
               @if (isImporting()) {
-                <span class="spinner-small"></span> Importing...
+                <mat-spinner diameter="16" class="inline-spinner" /> Importing...
               } @else {
-                <i class="bi bi-cloud-arrow-up"></i> Import Games
+                <mat-icon>cloud_upload</mat-icon> Import Games
               }
             </button>
           </div>
@@ -201,8 +216,20 @@ Game Name 2
 
             <div class="results-list">
               @for (result of importResults()!.results; track result.name) {
-                <div class="result-item" [class.created]="result.created" [class.error]="!result.gameId">
-                  <i class="bi" [class.bi-plus-circle]="result.created" [class.bi-check-circle]="!result.created && result.gameId" [class.bi-x-circle]="!result.gameId"></i>
+                <div
+                  class="result-item"
+                  [class.created]="result.created"
+                  [class.error]="!result.gameId"
+                >
+                  <mat-icon>{{
+                    result.created
+                      ? 'add_circle'
+                      : !result.created && result.gameId
+                        ? 'check_circle'
+                        : !result.gameId
+                          ? 'cancel'
+                          : ''
+                  }}</mat-icon>
                   <span class="result-name">{{ result.name }}</span>
                   <span class="result-message">{{ result.message }}</span>
                 </div>

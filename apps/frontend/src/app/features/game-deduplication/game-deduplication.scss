@@ -5,7 +5,7 @@
 }
 
 .section-title {
-  font-family: "Inter Tight", sans-serif;
+  font-family: 'Inter Tight', sans-serif;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -141,7 +141,7 @@
   }
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   .match-badge {
     &.badge-steam {
       background: rgba(199, 213, 224, 0.15);

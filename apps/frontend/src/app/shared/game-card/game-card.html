@@ -1,0 +1,55 @@
+<mat-card class="game-card" appearance="outlined">
+  <div class="game-thumbnail">
+    @if (rank() !== null) {
+      <div class="rank-badge">
+        <span class="rank-number">#{{ rank() }}</span>
+      </div>
+    }
+    <img [src]="game().thumbnailUrl" [alt]="game().name" loading="lazy" />
+    @if (showPlaytimeBadge()) {
+      <div class="playtime-badge">
+        <mat-icon>schedule</mat-icon>
+        {{ formatPlaytime(game().storeLinks.hltbMainHours) }}
+      </div>
+    }
+  </div>
+  <mat-card-content class="game-info">
+    <h3 class="game-title">{{ game().name }}</h3>
+
+    <div class="rating-container">
+      <div class="rating-bar">
+        <div class="rating-fill" [style.width.%]="game().rating"></div>
+      </div>
+      <span class="rating-score">{{ game().rating }}/100</span>
+    </div>
+
+    @if (game().genres && game().genres.length > 0) {
+      <div class="game-genres">
+        @for (genre of game().genres.slice(0, 6); track genre) {
+          <button
+            type="button"
+            class="genre-tag"
+            [class.clickable]="genresClickable()"
+            [class.active]="activeGenres().includes(genre)"
+            (click)="onGenreClick(genre)"
+          >
+            {{ genre }}
+          </button>
+        }
+        @if (game().genres.length > 6) {
+          <span class="genre-tag more-tag" [title]="game().genres.slice(6).join(', ')"
+            >+{{ game().genres.length - 6 }}</span
+          >
+        }
+      </div>
+    }
+
+    <app-store-links [game]="game()" />
+
+    <app-game-flags
+      [game]="game()"
+      [idPrefix]="idPrefix() + '-' + game().id"
+      (flagsChanged)="flagsChanged.emit($event)"
+    />
+  </mat-card-content>
+</mat-card>

@@ -94,7 +94,7 @@ describe('Backlog', () => {
     it('should sort by rating descending by default', async () => {
       // given
       const mockGames = [
-        createMockGame({ id: '1', name: 'Low Rated', rating: 0.50 }),
+        createMockGame({ id: '1', name: 'Low Rated', rating: 0.5 }),
         createMockGame({ id: '2', name: 'High Rated', rating: 0.95 }),
       ];
       gamesServiceSpy.getBacklogGames.mockReturnValue(of(mockGames));

@@ -1,20 +1,50 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, OnInit, signal} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {GamesService} from '../../services/games.service';
-import {gameFlagsOf} from '../../domain/entities/GameFlags';
-import {ScraperService} from '../../services/scraper.service';
-import {AdminGameEntry} from '../../domain/entities/AdminGameEntry';
-import {RescrapeResult, ScrapedGameInfo} from '../../domain/entities/ScrapedGameInfo';
-import {forkJoin} from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GamesService } from '../../services/games.service';
+import { gameFlagsOf } from '../../domain/entities/GameFlags';
+import { ScraperService } from '../../services/scraper.service';
+import { AdminGameEntry } from '../../domain/entities/AdminGameEntry';
+import { RescrapeResult, ScrapedGameInfo } from '../../domain/entities/ScrapedGameInfo';
+import { forkJoin } from 'rxjs';
 
 export type SortField = 'name' | 'rating' | 'steamAppId' | 'completeness';
 export type SortDirection = 'asc' | 'desc';
 
 @Component({
   selector: 'app-admin-panel',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIconModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatProgressBarModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './admin-panel.html',
   styleUrl: './admin-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,16 +56,19 @@ export class AdminPanel implements OnInit {
 
   constructor() {
     // Reset to first page when filters change
-    effect(() => {
-      // Track filter signals
-      this.filterMissingAppId();
-      this.filterMissingStoreIds();
-      this.filterNameMismatch();
-      this.filterScrapeFailed();
-      this.searchName();
-      // Reset pagination (untracked to avoid infinite loop)
-      this.currentPage.set(0);
-    }, { allowSignalWrites: true });
+    effect(
+      () => {
+        // Track filter signals
+        this.filterMissingAppId();
+        this.filterMissingStoreIds();
+        this.filterNameMismatch();
+        this.filterScrapeFailed();
+        this.searchName();
+        // Reset pagination (untracked to avoid infinite loop)
+        this.currentPage.set(0);
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   ngOnInit(): void {
@@ -72,7 +105,7 @@ export class AdminPanel implements OnInit {
   rescrapeSearchResults = signal<ScrapedGameInfo[]>([]);
   rescrapeSearching = signal(false);
   rescrapeInProgress = signal(false);
-  rescrapeMessage = signal<{type: 'success' | 'error', text: string} | null>(null);
+  rescrapeMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Rescrape all state
   rescrapeAllModalOpen = signal(false);
@@ -84,7 +117,7 @@ export class AdminPanel implements OnInit {
   rescrapeAllStartTime = signal<number | null>(null);
   rescrapeAllElapsedSeconds = signal(0);
   rescrapeAllCurrentGame = signal<string | null>(null);
-  rescrapeAllLastResult = signal<{name: string; success: boolean; text: string} | null>(null);
+  rescrapeAllLastResult = signal<{ name: string; success: boolean; text: string } | null>(null);
   private rescrapeAllTimerInterval: ReturnType<typeof setInterval> | null = null;
 
   filteredAndSortedGames = computed(() => {
@@ -101,18 +134,23 @@ export class AdminPanel implements OnInit {
     if (!showMissingAppId && !showMissingStoreIds && !showNameMismatch && !showScrapeFailed) {
       filtered = [...allGames];
     } else {
-      filtered = allGames.filter(game =>
-        (showMissingAppId && game.steamAppId === null) ||
-        (showMissingStoreIds && game.steamAppId === null && game.gogId === null && game.epicId === null) ||
-        (showNameMismatch && game.steamName !== null && game.steamName !== game.name) ||
-        (showScrapeFailed && game.lastScrapeFailed)
+      filtered = allGames.filter(
+        (game) =>
+          (showMissingAppId && game.steamAppId === null) ||
+          (showMissingStoreIds &&
+            game.steamAppId === null &&
+            game.gogId === null &&
+            game.epicId === null) ||
+          (showNameMismatch && game.steamName !== null && game.steamName !== game.name) ||
+          (showScrapeFailed && game.lastScrapeFailed),
       );
     }
 
     if (nameQuery) {
-      filtered = filtered.filter(game =>
-        [game.name, game.steamName, game.gogName, game.epicName, game.metacriticName]
-          .some(n => n !== null && n.toLowerCase().includes(nameQuery))
+      filtered = filtered.filter((game) =>
+        [game.name, game.steamName, game.gogName, game.epicName, game.metacriticName].some(
+          (n) => n !== null && n.toLowerCase().includes(nameQuery),
+        ),
       );
     }
 
@@ -173,7 +211,7 @@ export class AdminPanel implements OnInit {
 
   setSortField(field: SortField): void {
     if (this.sortField() === field) {
-      this.sortDirection.update(dir => dir === 'asc' ? 'desc' : 'asc');
+      this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     } else {
       this.sortField.set(field);
       this.sortDirection.set(field === 'rating' || field === 'completeness' ? 'desc' : 'asc');
@@ -234,37 +272,42 @@ export class AdminPanel implements OnInit {
       gogId: this.editGogId(),
       gogName: this.editGogName(),
       metacriticScore: this.editMetacriticScore(),
-      metacriticName: this.editMetacriticName()
+      metacriticName: this.editMetacriticName(),
     };
 
-    this.gamesService.updateCatalogValues(game.id, updates)
+    this.gamesService
+      .updateCatalogValues(game.id, updates)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           // Update local data instead of full reload; manual edits reset the scrape-failed flag
-          this.games.update(games => games.map(g =>
-            g.id === game.id ? {...g, ...updates, lastScrapeFailed: false} : g
-          ));
+          this.games.update((games) =>
+            games.map((g) =>
+              g.id === game.id ? { ...g, ...updates, lastScrapeFailed: false } : g,
+            ),
+          );
           this.cancelEdit();
         },
-        error: err => console.error(err)
+        error: (err) => console.error(err),
       });
   }
 
   onFlagChange(game: AdminGameEntry): void {
-    this.gamesService.updateGameFlags(game.id, gameFlagsOf(game))
+    this.gamesService
+      .updateGameFlags(game.id, gameFlagsOf(game))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        error: err => console.error(err)
+        error: (err) => console.error(err),
       });
   }
 
   private loadGames(): void {
-    this.gamesService.getAdminGames()
+    this.gamesService
+      .getAdminGames()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: games => this.games.set(games),
-        error: err => console.error(err)
+        next: (games) => this.games.set(games),
+        error: (err) => console.error(err),
       });
   }
 
@@ -292,18 +335,19 @@ export class AdminPanel implements OnInit {
 
     this.rescrapeSearching.set(true);
     this.rescrapeMessage.set(null);
-    this.scraperService.searchGames(query, 10)
+    this.scraperService
+      .searchGames(query, 10)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: result => {
+        next: (result) => {
           this.rescrapeSearchResults.set(result.results);
           this.rescrapeSearching.set(false);
         },
-        error: err => {
+        error: (err) => {
           console.error(err);
           this.rescrapeSearching.set(false);
-          this.rescrapeMessage.set({type: 'error', text: 'Search failed. Please try again.'});
-        }
+          this.rescrapeMessage.set({ type: 'error', text: 'Search failed. Please try again.' });
+        },
       });
   }
 
@@ -313,23 +357,27 @@ export class AdminPanel implements OnInit {
 
     this.rescrapeInProgress.set(true);
     this.rescrapeMessage.set(null);
-    this.gamesService.rescrapeGame(game.id, {igdbId})
+    this.gamesService
+      .rescrapeGame(game.id, { igdbId })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: result => {
+        next: (result) => {
           this.rescrapeInProgress.set(false);
           if (result.success) {
-            this.rescrapeMessage.set({type: 'success', text: result.message || 'Game data updated successfully!'});
+            this.rescrapeMessage.set({
+              type: 'success',
+              text: result.message || 'Game data updated successfully!',
+            });
           } else {
-            this.rescrapeMessage.set({type: 'error', text: result.message || 'Rescrape failed.'});
+            this.rescrapeMessage.set({ type: 'error', text: result.message || 'Rescrape failed.' });
           }
           this.updateGameInList(game.id, result);
         },
-        error: err => {
+        error: (err) => {
           console.error(err);
           this.rescrapeInProgress.set(false);
-          this.rescrapeMessage.set({type: 'error', text: 'Rescrape failed. Please try again.'});
-        }
+          this.rescrapeMessage.set({ type: 'error', text: 'Rescrape failed. Please try again.' });
+        },
       });
   }
 
@@ -339,39 +387,45 @@ export class AdminPanel implements OnInit {
 
     this.rescrapeInProgress.set(true);
     this.rescrapeMessage.set(null);
-    this.gamesService.rescrapeGame(game.id)
+    this.gamesService
+      .rescrapeGame(game.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: result => {
+        next: (result) => {
           this.rescrapeInProgress.set(false);
           if (result.success) {
-            this.rescrapeMessage.set({type: 'success', text: result.message || 'Game data updated successfully!'});
+            this.rescrapeMessage.set({
+              type: 'success',
+              text: result.message || 'Game data updated successfully!',
+            });
           } else {
-            this.rescrapeMessage.set({type: 'error', text: result.message || 'Rescrape failed.'});
+            this.rescrapeMessage.set({ type: 'error', text: result.message || 'Rescrape failed.' });
           }
           this.updateGameInList(game.id, result);
         },
-        error: err => {
+        error: (err) => {
           console.error(err);
           this.rescrapeInProgress.set(false);
-          this.rescrapeMessage.set({type: 'error', text: 'Rescrape failed. Please try again.'});
-        }
+          this.rescrapeMessage.set({ type: 'error', text: 'Rescrape failed. Please try again.' });
+        },
       });
   }
 
   private updateGameInList(gameId: string, result: RescrapeResult): void {
-    this.games.update(games => games.map(g => {
-      if (g.id !== gameId) return g;
-      const updatedFields = result.updatedFields;
-      return {
-        ...g,
-        steamAppId: updatedFields?.steamAppId ?? g.steamAppId,
-        gogLink: updatedFields?.gogLink ?? g.gogLink,
-        lastScrapeFailed: !result.success,
-        // Append timestamp to force thumbnail refresh
-        thumbnailUrl: g.thumbnailUrl + '?t=' + Date.now()
-      };
-    }));
+    this.games.update((games) =>
+      games.map((g) => {
+        if (g.id !== gameId) return g;
+        const updatedFields = result.updatedFields;
+        return {
+          ...g,
+          steamAppId: updatedFields?.steamAppId ?? g.steamAppId,
+          gogLink: updatedFields?.gogLink ?? g.gogLink,
+          lastScrapeFailed: !result.success,
+          // Append timestamp to force thumbnail refresh
+          thumbnailUrl: g.thumbnailUrl + '?t=' + Date.now(),
+        };
+      }),
+    );
   }
 
   // Rescrape All functionality
@@ -429,32 +483,35 @@ export class AdminPanel implements OnInit {
     this.rescrapeAllProgress.set(index + 1);
     this.rescrapeAllCurrentGame.set(game.name);
 
-    this.gamesService.rescrapeGame(game.id)
+    this.gamesService
+      .rescrapeGame(game.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: result => {
+        next: (result) => {
           if (result.success) {
-            this.rescrapeAllSuccessCount.update(c => c + 1);
+            this.rescrapeAllSuccessCount.update((c) => c + 1);
           } else {
-            this.rescrapeAllFailCount.update(c => c + 1);
+            this.rescrapeAllFailCount.update((c) => c + 1);
           }
           this.rescrapeAllLastResult.set({
             name: result.gameName || game.name,
             success: result.success,
-            text: result.success ? this.describeUpdatedFields(result) : (result.message || 'Rescrape failed')
+            text: result.success
+              ? this.describeUpdatedFields(result)
+              : result.message || 'Rescrape failed',
           });
           // Small delay to avoid rate limiting
           setTimeout(() => this.processNextGame(games, index + 1), 500);
         },
         error: () => {
-          this.rescrapeAllFailCount.update(c => c + 1);
+          this.rescrapeAllFailCount.update((c) => c + 1);
           this.rescrapeAllLastResult.set({
             name: game.name,
             success: false,
-            text: 'Request failed'
+            text: 'Request failed',
           });
           setTimeout(() => this.processNextGame(games, index + 1), 500);
-        }
+        },
       });
   }
 

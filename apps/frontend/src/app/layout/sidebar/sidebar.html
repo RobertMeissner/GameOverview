@@ -1,28 +1,52 @@
-<aside class="sidebar" [class.collapsed]="isCollapsed()">
-  <div class="sidebar-brand p-4">
-    <h4 class="fw-bold" [class.collapsed]="isCollapsed()">Game Flower</h4>
-    <button class="toggle-btn" (click)="toggleCollapse()" type="button">
-      {{ isCollapsed() ? ">" : "<" }}
+<div class="sidebar-inner" [class.collapsed]="isCollapsed()">
+  <div class="brand">
+    <div class="brand-logo">
+      <mat-icon>stadia_controller</mat-icon>
+    </div>
+    <h4 class="brand-name">Game Flower</h4>
+    <button
+      mat-icon-button
+      class="toggle-btn"
+      (click)="toggleCollapse()"
+      type="button"
+      [attr.aria-label]="isCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+    >
+      <mat-icon>{{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
     </button>
   </div>
 
-  <nav class="nav nav-pills flex-column px-3">
-    @for (item of navItems(); track item.path) {
-      <a [routerLink]="item.path"
-         routerLinkActive="active"
-         class="nav-link"
-         [title]="item.label">
-        <i class="bi nav-icon {{ item.icon}}"></i>
-        <span class="nav-label">
-        {{ item.label }}</span>
+  <mat-nav-list class="nav-list">
+    <div mat-subheader class="nav-group-label">Library</div>
+    @for (item of libraryItems(); track item.path) {
+      <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" [title]="item.label">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle class="nav-label">{{ item.label }}</span>
       </a>
     }
-  </nav>
 
-  <div class="sidebar-footer px-3">
-    <button class="theme-toggle" (click)="toggleTheme()" type="button" [title]="themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
-      <i class="bi nav-icon" [class.bi-sun-fill]="themeService.isDarkMode()" [class.bi-moon-fill]="!themeService.isDarkMode()"></i>
-      <span class="nav-label">{{ themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode' }}</span>
+    <div mat-subheader class="nav-group-label">Manage</div>
+    @for (item of manageItems(); track item.path) {
+      <a mat-list-item [routerLink]="item.path" routerLinkActive="active-link" [title]="item.label">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+  </mat-nav-list>
+
+  <div class="sidebar-footer">
+    <button
+      mat-list-item
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      type="button"
+      [attr.aria-label]="themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <mat-icon matListItemIcon>{{
+        themeService.isDarkMode() ? 'light_mode' : 'dark_mode'
+      }}</mat-icon>
+      <span matListItemTitle class="nav-label">{{
+        themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode'
+      }}</span>
     </button>
   </div>
-</aside>
+</div>

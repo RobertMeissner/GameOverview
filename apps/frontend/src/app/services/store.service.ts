@@ -1,15 +1,19 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {environment} from '../../environments/environment';
-import {BulkImportResponse, GameImportRequest, ImportResult, StoreStats} from '../domain/entities/StoreStats';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  BulkImportResponse,
+  GameImportRequest,
+  ImportResult,
+  StoreStats,
+} from '../domain/entities/StoreStats';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class StoreService {
   private readonly apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {
-  }
+  constructor(private http: HttpClient) {}
 
   getStoreStats(): Observable<StoreStats> {
     return this.http.get<StoreStats>(`${this.apiUrl}/stores/stats`);

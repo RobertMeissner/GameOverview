@@ -135,8 +135,20 @@ describe('AdminPanel', () => {
       const mockGames = [
         createMockAdminGame({ id: '1', name: 'Steam only', steamAppId: 123 }),
         createMockAdminGame({ id: '2', name: 'GOG only', steamAppId: null, gogId: 456 }),
-        createMockAdminGame({ id: '3', name: 'Epic only', steamAppId: null, gogId: null, epicId: 'epic-1' }),
-        createMockAdminGame({ id: '4', name: 'No store id', steamAppId: null, gogId: null, epicId: null }),
+        createMockAdminGame({
+          id: '3',
+          name: 'Epic only',
+          steamAppId: null,
+          gogId: null,
+          epicId: 'epic-1',
+        }),
+        createMockAdminGame({
+          id: '4',
+          name: 'No store id',
+          steamAppId: null,
+          gogId: null,
+          epicId: null,
+        }),
       ];
       gamesServiceSpy.getAdminGames.mockReturnValue(of(mockGames));
 
@@ -172,10 +184,7 @@ describe('AdminPanel', () => {
 
     it('should show all games when no filter is active', async () => {
       // given
-      const mockGames = [
-        createMockAdminGame({ id: '1' }),
-        createMockAdminGame({ id: '2' }),
-      ];
+      const mockGames = [createMockAdminGame({ id: '1' }), createMockAdminGame({ id: '2' })];
       gamesServiceSpy.getAdminGames.mockReturnValue(of(mockGames));
 
       // when
@@ -202,7 +211,7 @@ describe('AdminPanel', () => {
 
       // then
       const filtered = component.filteredAndSortedGames();
-      expect(filtered.map(g => g.name)).toEqual(['Hades', 'Hades II']);
+      expect(filtered.map((g) => g.name)).toEqual(['Hades', 'Hades II']);
     });
 
     it('should match the name search against store names to find wrongly connected games', async () => {
@@ -304,7 +313,7 @@ describe('AdminPanel', () => {
     it('should sort by rating correctly', async () => {
       // given
       const mockGames = [
-        createMockAdminGame({ id: '1', name: 'Low Rated', rating: 0.50 }),
+        createMockAdminGame({ id: '1', name: 'Low Rated', rating: 0.5 }),
         createMockAdminGame({ id: '2', name: 'High Rated', rating: 0.95 }),
       ];
       gamesServiceSpy.getAdminGames.mockReturnValue(of(mockGames));
@@ -539,7 +548,9 @@ describe('AdminPanel', () => {
       const consoleSpy = vi.spyOn(console, 'error');
       const game = createMockAdminGame();
       gamesServiceSpy.getAdminGames.mockReturnValue(of([game]));
-      gamesServiceSpy.updateCatalogValues.mockReturnValue(throwError(() => new Error('Update failed')));
+      gamesServiceSpy.updateCatalogValues.mockReturnValue(
+        throwError(() => new Error('Update failed')),
+      );
 
       fixture.detectChanges();
       component.startEdit(game);

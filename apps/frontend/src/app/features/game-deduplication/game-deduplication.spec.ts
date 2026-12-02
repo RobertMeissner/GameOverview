@@ -1,8 +1,8 @@
-import {describe, it, expect, beforeEach} from 'vitest';
-import {TestBed} from '@angular/core/testing';
-import {GameDeduplication} from './game-deduplication';
-import {AdminGameEntry} from '../../domain/entities/AdminGameEntry';
-import {GamesService} from '../../services/games.service';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { GameDeduplication } from './game-deduplication';
+import { AdminGameEntry } from '../../domain/entities/AdminGameEntry';
+import { GamesService } from '../../services/games.service';
 
 describe('GameDeduplication', () => {
   let component: GameDeduplication;
@@ -37,7 +37,7 @@ describe('GameDeduplication', () => {
   beforeEach(() => {
     // Create component instance without rendering for unit testing logic
     TestBed.configureTestingModule({
-      providers: [{provide: GamesService, useValue: {}}],
+      providers: [{ provide: GamesService, useValue: {} }],
     });
     component = TestBed.runInInjectionContext(() => new GameDeduplication());
   });
@@ -97,7 +97,8 @@ describe('GameDeduplication', () => {
   });
 
   describe('calculateNameSimilarity', () => {
-    const similarity = (n1: string, n2: string) => (component as any).calculateNameSimilarity(n1, n2);
+    const similarity = (n1: string, n2: string) =>
+      (component as any).calculateNameSimilarity(n1, n2);
 
     it('returns 1.0 for identical names', () => {
       expect(similarity('Stardew Valley', 'Stardew Valley')).toBe(1.0);
@@ -128,11 +129,12 @@ describe('GameDeduplication', () => {
   });
 
   describe('checkMatch', () => {
-    const checkMatch = (g1: AdminGameEntry, g2: AdminGameEntry) => (component as any).checkMatch(g1, g2);
+    const checkMatch = (g1: AdminGameEntry, g2: AdminGameEntry) =>
+      (component as any).checkMatch(g1, g2);
 
     it('matches games with same Steam App ID', () => {
-      const game1 = createGame({steamAppId: 413150});
-      const game2 = createGame({steamAppId: 413150, name: 'Different Name'});
+      const game1 = createGame({ steamAppId: 413150 });
+      const game2 = createGame({ steamAppId: 413150, name: 'Different Name' });
 
       const result = checkMatch(game1, game2);
 
@@ -142,8 +144,8 @@ describe('GameDeduplication', () => {
     });
 
     it('matches games with same GoG ID', () => {
-      const game1 = createGame({gogId: 123456});
-      const game2 = createGame({gogId: 123456, name: 'Different Name'});
+      const game1 = createGame({ gogId: 123456 });
+      const game2 = createGame({ gogId: 123456, name: 'Different Name' });
 
       const result = checkMatch(game1, game2);
 
@@ -153,8 +155,8 @@ describe('GameDeduplication', () => {
     });
 
     it('matches games with similar names', () => {
-      const game1 = createGame({name: 'Stardew Valley'});
-      const game2 = createGame({name: 'Stardew valley'}); // case difference
+      const game1 = createGame({ name: 'Stardew Valley' });
+      const game2 = createGame({ name: 'Stardew valley' }); // case difference
 
       const result = checkMatch(game1, game2);
 
@@ -163,8 +165,8 @@ describe('GameDeduplication', () => {
     });
 
     it('does not match games with different names and no IDs', () => {
-      const game1 = createGame({name: 'Hollow Knight'});
-      const game2 = createGame({name: 'Stardew Valley'});
+      const game1 = createGame({ name: 'Hollow Knight' });
+      const game2 = createGame({ name: 'Stardew Valley' });
 
       const result = checkMatch(game1, game2);
 
@@ -172,8 +174,8 @@ describe('GameDeduplication', () => {
     });
 
     it('does not match when Steam IDs are null', () => {
-      const game1 = createGame({steamAppId: null});
-      const game2 = createGame({steamAppId: null, name: 'Different Game'});
+      const game1 = createGame({ steamAppId: null });
+      const game2 = createGame({ steamAppId: null, name: 'Different Game' });
 
       const result = checkMatch(game1, game2);
 
@@ -181,8 +183,8 @@ describe('GameDeduplication', () => {
     });
 
     it('does not match when Steam IDs are different', () => {
-      const game1 = createGame({steamAppId: 123});
-      const game2 = createGame({steamAppId: 456, name: 'Different Game'});
+      const game1 = createGame({ steamAppId: 123 });
+      const game2 = createGame({ steamAppId: 456, name: 'Different Game' });
 
       const result = checkMatch(game1, game2);
 
@@ -190,8 +192,8 @@ describe('GameDeduplication', () => {
     });
 
     it('matches when Steam name matches other game canonical name', () => {
-      const game1 = createGame({name: 'SDV', steamName: 'Stardew Valley'});
-      const game2 = createGame({name: 'Stardew Valley'});
+      const game1 = createGame({ name: 'SDV', steamName: 'Stardew Valley' });
+      const game2 = createGame({ name: 'Stardew Valley' });
 
       const result = checkMatch(game1, game2);
 
@@ -204,9 +206,9 @@ describe('GameDeduplication', () => {
   describe('findDuplicates', () => {
     it('groups games with matching Steam IDs', () => {
       const games = [
-        createGame({id: 'g1', name: 'Game A', steamAppId: 100}),
-        createGame({id: 'g2', name: 'Game B', steamAppId: 100}),
-        createGame({id: 'g3', name: 'Game C', steamAppId: 200}),
+        createGame({ id: 'g1', name: 'Game A', steamAppId: 100 }),
+        createGame({ id: 'g2', name: 'Game B', steamAppId: 100 }),
+        createGame({ id: 'g3', name: 'Game C', steamAppId: 200 }),
       ];
 
       component.games.set(games);
@@ -215,15 +217,15 @@ describe('GameDeduplication', () => {
       const groups = component.duplicateGroups();
       expect(groups.length).toBe(1);
       expect(groups[0].games.length).toBe(2);
-      expect(groups[0].games.map(g => g.id)).toContain('g1');
-      expect(groups[0].games.map(g => g.id)).toContain('g2');
+      expect(groups[0].games.map((g) => g.id)).toContain('g1');
+      expect(groups[0].games.map((g) => g.id)).toContain('g2');
     });
 
     it('groups games with identical names', () => {
       const games = [
-        createGame({id: 'g1', name: 'Duplicate Game'}),
-        createGame({id: 'g2', name: 'Duplicate Game'}),
-        createGame({id: 'g3', name: 'Unique Game'}),
+        createGame({ id: 'g1', name: 'Duplicate Game' }),
+        createGame({ id: 'g2', name: 'Duplicate Game' }),
+        createGame({ id: 'g3', name: 'Unique Game' }),
       ];
 
       component.games.set(games);
@@ -236,10 +238,10 @@ describe('GameDeduplication', () => {
 
     it('sorts groups by similarity descending', () => {
       const games = [
-        createGame({id: 'g1', name: 'Game AAA', steamAppId: 100}),
-        createGame({id: 'g2', name: 'Game AAB', steamAppId: 100}), // exact ID match = 1.0
-        createGame({id: 'g3', name: 'Similar Name'}),
-        createGame({id: 'g4', name: 'Similar Name'}), // exact name match = 1.0
+        createGame({ id: 'g1', name: 'Game AAA', steamAppId: 100 }),
+        createGame({ id: 'g2', name: 'Game AAB', steamAppId: 100 }), // exact ID match = 1.0
+        createGame({ id: 'g3', name: 'Similar Name' }),
+        createGame({ id: 'g4', name: 'Similar Name' }), // exact name match = 1.0
       ];
 
       component.games.set(games);
@@ -254,9 +256,9 @@ describe('GameDeduplication', () => {
 
     it('returns empty array when no duplicates found', () => {
       const games = [
-        createGame({id: 'g1', name: 'Game One'}),
-        createGame({id: 'g2', name: 'Game Two'}),
-        createGame({id: 'g3', name: 'Game Three'}),
+        createGame({ id: 'g1', name: 'Game One' }),
+        createGame({ id: 'g2', name: 'Game Two' }),
+        createGame({ id: 'g3', name: 'Game Three' }),
       ];
 
       component.games.set(games);
@@ -336,11 +338,11 @@ describe('GameDeduplication', () => {
   describe('selectGroup', () => {
     it('sets selected group and targets highest rated game', () => {
       const games = [
-        createGame({id: 'g1', rating: 70}),
-        createGame({id: 'g2', rating: 95}),
-        createGame({id: 'g3', rating: 80}),
+        createGame({ id: 'g1', rating: 70 }),
+        createGame({ id: 'g2', rating: 95 }),
+        createGame({ id: 'g3', rating: 80 }),
       ];
-      const group = {games, matchReasons: ['Test'], similarity: 1.0};
+      const group = { games, matchReasons: ['Test'], similarity: 1.0 };
 
       component.selectGroup(group);
 

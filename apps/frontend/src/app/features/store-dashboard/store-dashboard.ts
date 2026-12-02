@@ -1,12 +1,33 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {StoreService} from '../../services/store.service';
-import {BulkImportResponse, GameImportRequest, StoreStats} from '../../domain/entities/StoreStats';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { StoreService } from '../../services/store.service';
+import {
+  BulkImportResponse,
+  GameImportRequest,
+  StoreStats,
+} from '../../domain/entities/StoreStats';
 
 @Component({
   selector: 'app-store-dashboard',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './store-dashboard.html',
   styleUrl: './store-dashboard.scss',
 })
@@ -50,15 +71,15 @@ export class StoreDashboard implements OnInit {
     this.errorMessage.set(null);
 
     this.storeService.getStoreStats().subscribe({
-      next: stats => {
+      next: (stats) => {
         this.stats.set(stats);
         this.isLoading.set(false);
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to load store stats', err);
         this.errorMessage.set('Failed to load store statistics');
         this.isLoading.set(false);
-      }
+      },
     });
   }
 
@@ -82,22 +103,27 @@ export class StoreDashboard implements OnInit {
       const parsed = JSON.parse(text);
       if (Array.isArray(parsed)) {
         const store = this.selectedStore();
-        return parsed.map(item => ({
-          name: this.cleanGameName(item.name || item.title || ''),
-          store,
-          storeId: item.appid || item.id || item.appId || item.storeId,
-          storeLink: item.link || item.url || item.storeLink,
-          thumbnailUrl: item.thumbnailUrl || item.thumbnail || item.image
-        } as GameImportRequest)).filter(g => g.name);
+        return parsed
+          .map(
+            (item) =>
+              ({
+                name: this.cleanGameName(item.name || item.title || ''),
+                store,
+                storeId: item.appid || item.id || item.appId || item.storeId,
+                storeLink: item.link || item.url || item.storeLink,
+                thumbnailUrl: item.thumbnailUrl || item.thumbnail || item.image,
+              }) as GameImportRequest,
+          )
+          .filter((g) => g.name);
       }
     } catch {
       // Not a JSON array, continue with line-by-line parsing
     }
 
-    const lines = text.split('\n').filter(line => line.trim());
+    const lines = text.split('\n').filter((line) => line.trim());
     const store = this.selectedStore();
 
-    return lines.map(line => {
+    return lines.map((line) => {
       // Try to parse each line as JSON
       try {
         const parsed = JSON.parse(line);
@@ -106,13 +132,13 @@ export class StoreDashboard implements OnInit {
           store,
           storeId: parsed.appid || parsed.id || parsed.appId || parsed.storeId,
           storeLink: parsed.link || parsed.url || parsed.storeLink,
-          thumbnailUrl: parsed.thumbnailUrl || parsed.thumbnail || parsed.image
+          thumbnailUrl: parsed.thumbnailUrl || parsed.thumbnail || parsed.image,
         } as GameImportRequest;
       } catch {
         // Fallback to plain text (just game name)
         return {
           name: this.cleanGameName(line.trim()),
-          store
+          store,
         } as GameImportRequest;
       }
     });
@@ -129,16 +155,16 @@ export class StoreDashboard implements OnInit {
     this.errorMessage.set(null);
 
     this.storeService.importBulkGames(games).subscribe({
-      next: result => {
+      next: (result) => {
         this.importResults.set(result);
         this.isImporting.set(false);
         this.loadStats(); // Refresh stats
       },
-      error: err => {
+      error: (err) => {
         console.error('Import failed', err);
         this.errorMessage.set('Failed to import games: ' + (err.message || 'Unknown error'));
         this.isImporting.set(false);
-      }
+      },
     });
   }
 

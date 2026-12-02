@@ -1,16 +1,31 @@
-import {Component, computed, inject, OnInit, signal} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {GamesService} from '../../services/games.service';
-import {CollectionEntry} from '../../domain/entities/CollectionEntry';
-import {SortField, SortDirection, sortCollectionEntries, toggleGenre, uniqueGenres} from '../../shared/collection-sort';
-import {formatPlaytimeHours} from '../../shared/formatters';
-import {epicSearchUrl, gogSearchUrl, hltbSearchUrl, steamSearchUrl} from '../../shared/store-links';
-import {gameFlagsOf} from '../../domain/entities/GameFlags';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { GamesService } from '../../services/games.service';
+import { CollectionEntry } from '../../domain/entities/CollectionEntry';
+import {
+  SortField,
+  SortDirection,
+  sortCollectionEntries,
+  toggleGenre,
+  uniqueGenres,
+} from '../../shared/collection-sort';
+import { gameFlagsOf } from '../../domain/entities/GameFlags';
+import { GameCard } from '../../shared/game-card/game-card';
 
 @Component({
   selector: 'app-backlog',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    GameCard,
+    MatCardModule,
+    MatChipsModule,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIconModule,
+  ],
   templateUrl: './backlog.html',
   styleUrl: './backlog.scss',
 })
@@ -38,8 +53,8 @@ export class Backlog implements OnInit {
     // Filter by genres (AND logic - game must have ALL selected genres)
     let filtered: CollectionEntry[];
     if (genreFilter.length > 0) {
-      filtered = allGames.filter(game =>
-        genreFilter.every(genre => (game.genres || []).includes(genre))
+      filtered = allGames.filter((game) =>
+        genreFilter.every((genre) => (game.genres || []).includes(genre)),
       );
     } else {
       filtered = [...allGames];
@@ -53,7 +68,7 @@ export class Backlog implements OnInit {
 
   setSortField(field: SortField): void {
     if (this.sortField() === field) {
-      this.sortDirection.update(dir => dir === 'asc' ? 'desc' : 'asc');
+      this.sortDirection.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     } else {
       this.sortField.set(field);
       this.sortDirection.set(field === 'rating' ? 'desc' : 'asc');
@@ -69,37 +84,30 @@ export class Backlog implements OnInit {
           this.loadGames();
         } else {
           // Update local signal to trigger reactive updates
-          this.games.update(games => games.map(g =>
-            g.id === game.id ? {...g, ...updates} : g
-          ));
+          this.games.update((games) =>
+            games.map((g) => (g.id === game.id ? { ...g, ...updates } : g)),
+          );
         }
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
+      },
     });
   }
 
   private loadGames(): void {
     this.gamesService.getBacklogGames().subscribe({
-      next: games => {
+      next: (games) => {
         this.games.set(games);
       },
-      error: err => {
+      error: (err) => {
         console.error(err);
-      }
+      },
     });
   }
 
-  protected readonly getSteamSearchUrl = steamSearchUrl;
-  protected readonly getGogSearchUrl = gogSearchUrl;
-  protected readonly getEpicSearchUrl = epicSearchUrl;
-  protected readonly getHltbSearchUrl = hltbSearchUrl;
-
-  protected readonly formatPlaytime = formatPlaytimeHours;
-
   toggleGenre(genre: string): void {
-    this.selectedGenres.update(genres => toggleGenre(genres, genre));
+    this.selectedGenres.update((genres) => toggleGenre(genres, genre));
   }
 
   isGenreSelected(genre: string): boolean {

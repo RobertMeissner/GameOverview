@@ -1,10 +1,21 @@
-import {Component, computed, inject, OnInit, signal, OnDestroy} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {CatalogDuplicateGroup, CatalogGameEntry, GamesService} from '../../services/games.service';
-import {AdminGameEntry} from '../../domain/entities/AdminGameEntry';
-import {Subject} from 'rxjs';
-import {debounceTime, takeUntil} from 'rxjs/operators';
+import { Component, computed, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import {
+  CatalogDuplicateGroup,
+  CatalogGameEntry,
+  GamesService,
+} from '../../services/games.service';
+import { AdminGameEntry } from '../../domain/entities/AdminGameEntry';
+import { Subject } from 'rxjs';
+import { debounceTime, takeUntil } from 'rxjs/operators';
 
 export interface DuplicateGroup {
   games: AdminGameEntry[];
@@ -23,7 +34,17 @@ interface GameIndex {
 
 @Component({
   selector: 'app-game-deduplication',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatSliderModule,
+    MatRadioModule,
+    MatCheckboxModule,
+    MatProgressBarModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './game-deduplication.html',
   styleUrl: './game-deduplication.scss',
 })
@@ -67,23 +88,24 @@ export class GameDeduplication implements OnInit, OnDestroy {
     const showSteam = this.showSteamIdMatches();
     const showGog = this.showGogIdMatches();
 
-    return groups.filter(group => {
+    return groups.filter((group) => {
       const reasons = group.matchReasons;
-      return (showName && reasons.some(r => r.includes('name'))) ||
-             (showSteam && reasons.some(r => r.includes('Steam'))) ||
-             (showGog && reasons.some(r => r.includes('GoG')));
+      return (
+        (showName && reasons.some((r) => r.includes('name'))) ||
+        (showSteam && reasons.some((r) => r.includes('Steam'))) ||
+        (showGog && reasons.some((r) => r.includes('GoG')))
+      );
     });
   });
 
   ngOnInit(): void {
     // Setup debounced threshold change handler (300ms delay)
-    this.thresholdChange$.pipe(
-      debounceTime(300),
-      takeUntil(this.destroy$)
-    ).subscribe(threshold => {
-      this.nameSimilarityThreshold.set(threshold);
-      this.findDuplicatesOptimized();
-    });
+    this.thresholdChange$
+      .pipe(debounceTime(300), takeUntil(this.destroy$))
+      .subscribe((threshold) => {
+        this.nameSimilarityThreshold.set(threshold);
+        this.findDuplicatesOptimized();
+      });
 
     this.loadData();
   }
@@ -114,30 +136,30 @@ export class GameDeduplication implements OnInit, OnDestroy {
   private loadCatalogDuplicates(): void {
     this.loading.set(true);
     this.gamesService.getCatalogDuplicates().subscribe({
-      next: duplicates => {
+      next: (duplicates) => {
         console.log(`[Dedup] Found ${duplicates.length} catalog duplicate groups`);
         this.catalogDuplicates.set(duplicates);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to load catalog duplicates:', err);
         this.loading.set(false);
-      }
+      },
     });
   }
 
   private loadGames(): void {
     this.loading.set(true);
     this.gamesService.getAdminGames().subscribe({
-      next: games => {
+      next: (games) => {
         this.games.set(games);
         this.findDuplicates();
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to load games:', err);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -147,10 +169,10 @@ export class GameDeduplication implements OnInit, OnDestroy {
    */
   private buildGameIndex(games: AdminGameEntry[]): void {
     console.time('[Dedup] Building game index');
-    this.gameIndex = games.map(game => ({
+    this.gameIndex = games.map((game) => ({
       game,
       normalizedName: this.normalizeName(game.name),
-      normalizedSteamName: game.steamName ? this.normalizeName(game.steamName) : null
+      normalizedSteamName: game.steamName ? this.normalizeName(game.steamName) : null,
     }));
     console.timeEnd('[Dedup] Building game index');
   }
@@ -203,14 +225,14 @@ export class GameDeduplication implements OnInit, OnDestroy {
     // Collect exact name matches
     for (const [name, gameIndexes] of nameGroups) {
       if (gameIndexes.length > 1) {
-        const ids = gameIndexes.map(gi => gi.game.id);
-        if (ids.some(id => processed.has(id))) continue;
+        const ids = gameIndexes.map((gi) => gi.game.id);
+        if (ids.some((id) => processed.has(id))) continue;
 
-        ids.forEach(id => processed.add(id));
+        ids.forEach((id) => processed.add(id));
         groups.push({
-          games: gameIndexes.map(gi => gi.game),
+          games: gameIndexes.map((gi) => gi.game),
           matchReasons: ['Similar name (100%)'],
-          similarity: 1.0
+          similarity: 1.0,
         });
       }
     }
@@ -218,13 +240,13 @@ export class GameDeduplication implements OnInit, OnDestroy {
     // Collect Steam ID matches (if not already processed)
     for (const [steamId, gameIndexes] of steamGroups) {
       if (gameIndexes.length > 1) {
-        const unprocessed = gameIndexes.filter(gi => !processed.has(gi.game.id));
+        const unprocessed = gameIndexes.filter((gi) => !processed.has(gi.game.id));
         if (unprocessed.length > 1) {
-          unprocessed.forEach(gi => processed.add(gi.game.id));
+          unprocessed.forEach((gi) => processed.add(gi.game.id));
           groups.push({
-            games: unprocessed.map(gi => gi.game),
+            games: unprocessed.map((gi) => gi.game),
             matchReasons: ['Same Steam App ID'],
-            similarity: 1.0
+            similarity: 1.0,
           });
         }
       }
@@ -233,13 +255,13 @@ export class GameDeduplication implements OnInit, OnDestroy {
     // Collect GoG ID matches (if not already processed)
     for (const [gogId, gameIndexes] of gogGroups) {
       if (gameIndexes.length > 1) {
-        const unprocessed = gameIndexes.filter(gi => !processed.has(gi.game.id));
+        const unprocessed = gameIndexes.filter((gi) => !processed.has(gi.game.id));
         if (unprocessed.length > 1) {
-          unprocessed.forEach(gi => processed.add(gi.game.id));
+          unprocessed.forEach((gi) => processed.add(gi.game.id));
           groups.push({
-            games: unprocessed.map(gi => gi.game),
+            games: unprocessed.map((gi) => gi.game),
             matchReasons: ['Same GoG ID'],
-            similarity: 1.0
+            similarity: 1.0,
           });
         }
       }
@@ -248,7 +270,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     // Phase 4: Fuzzy name matching for unprocessed games (only if threshold < 1.0)
     const threshold = this.nameSimilarityThreshold();
     if (threshold < 1.0) {
-      const unprocessedGames = allGames.filter(gi => !processed.has(gi.game.id));
+      const unprocessedGames = allGames.filter((gi) => !processed.has(gi.game.id));
       console.log(`[Dedup] Running fuzzy matching on ${unprocessedGames.length} remaining games`);
 
       // Group by first 3 characters for blocking (reduces comparisons)
@@ -277,20 +299,20 @@ export class GameDeduplication implements OnInit, OnDestroy {
             const gi2 = blockGames[j];
             if (processed.has(gi2.game.id)) continue;
 
-            const {isMatch, reasons, similarity} = this.checkMatchOptimized(gi1, gi2);
+            const { isMatch, reasons, similarity } = this.checkMatchOptimized(gi1, gi2);
             if (isMatch) {
               matches.push(gi2.game);
-              reasons.forEach(r => matchReasons.add(r));
+              reasons.forEach((r) => matchReasons.add(r));
               maxSimilarity = Math.max(maxSimilarity, similarity);
             }
           }
 
           if (matches.length > 1) {
-            matches.forEach(g => processed.add(g.id));
+            matches.forEach((g) => processed.add(g.id));
             groups.push({
               games: matches,
               matchReasons: Array.from(matchReasons),
-              similarity: maxSimilarity
+              similarity: maxSimilarity,
             });
           }
         }
@@ -310,7 +332,10 @@ export class GameDeduplication implements OnInit, OnDestroy {
     this.findDuplicatesOptimized();
   }
 
-  private checkMatchOptimized(gi1: GameIndex, gi2: GameIndex): {isMatch: boolean; reasons: string[]; similarity: number} {
+  private checkMatchOptimized(
+    gi1: GameIndex,
+    gi2: GameIndex,
+  ): { isMatch: boolean; reasons: string[]; similarity: number } {
     const reasons: string[] = [];
     let similarity = 0;
 
@@ -334,11 +359,17 @@ export class GameDeduplication implements OnInit, OnDestroy {
     }
 
     // Check steam name vs canonical name cross-match
-    if (gi1.normalizedSteamName && this.calculateNameSimilarityOptimized(gi1.normalizedSteamName, gi2.normalizedName) >= 0.9) {
+    if (
+      gi1.normalizedSteamName &&
+      this.calculateNameSimilarityOptimized(gi1.normalizedSteamName, gi2.normalizedName) >= 0.9
+    ) {
       reasons.push('Steam name matches other game');
       similarity = Math.max(similarity, 0.9);
     }
-    if (gi2.normalizedSteamName && this.calculateNameSimilarityOptimized(gi2.normalizedSteamName, gi1.normalizedName) >= 0.9) {
+    if (
+      gi2.normalizedSteamName &&
+      this.calculateNameSimilarityOptimized(gi2.normalizedSteamName, gi1.normalizedName) >= 0.9
+    ) {
       reasons.push('Steam name matches other game');
       similarity = Math.max(similarity, 0.9);
     }
@@ -346,11 +377,14 @@ export class GameDeduplication implements OnInit, OnDestroy {
     return {
       isMatch: reasons.length >= this.minMatchCriteria(),
       reasons,
-      similarity
+      similarity,
     };
   }
 
-  private checkMatch(game1: AdminGameEntry, game2: AdminGameEntry): {isMatch: boolean; reasons: string[]; similarity: number} {
+  private checkMatch(
+    game1: AdminGameEntry,
+    game2: AdminGameEntry,
+  ): { isMatch: boolean; reasons: string[]; similarity: number } {
     const reasons: string[] = [];
     let similarity = 0;
 
@@ -386,7 +420,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     return {
       isMatch: reasons.length >= this.minMatchCriteria(),
       reasons,
-      similarity
+      similarity,
     };
   }
 
@@ -399,13 +433,13 @@ export class GameDeduplication implements OnInit, OnDestroy {
     const lenDiff = Math.abs(s1.length - s2.length);
     const maxLen = Math.max(s1.length, s2.length);
     const threshold = this.nameSimilarityThreshold();
-    if (lenDiff / maxLen > (1 - threshold)) {
+    if (lenDiff / maxLen > 1 - threshold) {
       return 0; // Can't possibly meet threshold
     }
 
     // Calculate Levenshtein distance
     const distance = this.levenshteinDistance(s1, s2);
-    return 1 - (distance / maxLen);
+    return 1 - distance / maxLen;
   }
 
   private calculateNameSimilarity(name1: string, name2: string): number {
@@ -418,7 +452,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     // Calculate Levenshtein distance
     const distance = this.levenshteinDistance(s1, s2);
     const maxLen = Math.max(s1.length, s2.length);
-    return 1 - (distance / maxLen);
+    return 1 - distance / maxLen;
   }
 
   private normalizeName(name: string): string {
@@ -426,7 +460,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     return name
       .toLowerCase()
       .replace(/[^\w\s]/g, '') // Remove special characters
-      .replace(/\s+/g, ' ')    // Normalize whitespace
+      .replace(/\s+/g, ' ') // Normalize whitespace
       .trim();
   }
 
@@ -476,9 +510,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     const target = this.targetGame();
     if (!group || !target) return;
 
-    const sourceIds = group.games
-      .filter(g => g.id !== target.id)
-      .map(g => g.id);
+    const sourceIds = group.games.filter((g) => g.id !== target.id).map((g) => g.id);
 
     if (sourceIds.length === 0) return;
 
@@ -491,23 +523,19 @@ export class GameDeduplication implements OnInit, OnDestroy {
 
         // Incremental update: Remove merged group and update local state
         // Remove the current group from duplicateGroups
-        this.duplicateGroups.update(groups =>
-          groups.filter(g => g !== group)
-        );
+        this.duplicateGroups.update((groups) => groups.filter((g) => g !== group));
 
         // Remove merged (source) games from the games list and index
-        this.games.update(games =>
-          games.filter(g => !sourceIdSet.has(g.id))
-        );
-        this.gameIndex = this.gameIndex.filter(gi => !sourceIdSet.has(gi.game.id));
+        this.games.update((games) => games.filter((g) => !sourceIdSet.has(g.id)));
+        this.gameIndex = this.gameIndex.filter((gi) => !sourceIdSet.has(gi.game.id));
 
         this.cancelMerge();
         console.log(`[Dedup] Incremental update: removed ${sourceIds.length} merged games`);
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to merge games:', err);
         this.merging.set(false);
-      }
+      },
     });
   }
 
@@ -537,9 +565,7 @@ export class GameDeduplication implements OnInit, OnDestroy {
     const target = this.targetCatalogGame();
     if (!group || !target) return;
 
-    const sourceIds = group.games
-      .filter(g => g.id !== target.id)
-      .map(g => g.id);
+    const sourceIds = group.games.filter((g) => g.id !== target.id).map((g) => g.id);
 
     if (sourceIds.length === 0) return;
 
@@ -549,40 +575,42 @@ export class GameDeduplication implements OnInit, OnDestroy {
         this.merging.set(false);
 
         // Incremental update: Remove the merged group from catalogDuplicates
-        this.catalogDuplicates.update(groups =>
-          groups.filter(g => g !== group)
-        );
+        this.catalogDuplicates.update((groups) => groups.filter((g) => g !== group));
 
         this.cancelCatalogMerge();
         console.log(`[Dedup] Incremental update: removed catalog duplicate group "${group.name}"`);
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to merge catalog games:', err);
         this.merging.set(false);
-      }
+      },
     });
   }
 
   autoMergeResult = signal<string | null>(null);
 
   autoMergeAll(): void {
-    if (!confirm(`This will automatically merge all ${this.catalogDuplicates().length} duplicate groups. Continue?`)) {
+    if (
+      !confirm(
+        `This will automatically merge all ${this.catalogDuplicates().length} duplicate groups. Continue?`,
+      )
+    ) {
       return;
     }
 
     this.merging.set(true);
     this.autoMergeResult.set(null);
     this.gamesService.autoMergeAllDuplicates().subscribe({
-      next: result => {
+      next: (result) => {
         this.merging.set(false);
         this.autoMergeResult.set(result.message);
         this.loadCatalogDuplicates();
       },
-      error: err => {
+      error: (err) => {
         console.error('Failed to auto-merge:', err);
         this.merging.set(false);
         this.autoMergeResult.set('Error: ' + (err.message || 'Failed to auto-merge'));
-      }
+      },
     });
   }
 
