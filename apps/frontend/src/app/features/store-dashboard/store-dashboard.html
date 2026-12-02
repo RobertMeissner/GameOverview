@@ -36,7 +36,7 @@
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.steam.storeUrl)">
         <div class="stat-icon steam">
-          <mat-icon>sports_esports</mat-icon>
+          <i [class]="'bi ' + getStoreIcon('steam')"></i>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.steam.count }}</span>
@@ -47,7 +47,7 @@
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.gog.storeUrl)">
         <div class="stat-icon gog">
-          <mat-icon>inventory_2</mat-icon>
+          <i [class]="'bi ' + getStoreIcon('gog')"></i>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.gog.count }}</span>
@@ -58,7 +58,7 @@
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.epic.storeUrl)">
         <div class="stat-icon epic">
-          <mat-icon>sports_esports</mat-icon>
+          <i [class]="'bi ' + getStoreIcon('epic')"></i>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.epic.count }}</span>
@@ -69,7 +69,7 @@
 
       <div class="stat-card" (click)="openStoreUrl(stats()!.metacritic.storeUrl)">
         <div class="stat-icon metacritic">
-          <mat-icon>bar_chart</mat-icon>
+          <i [class]="'bi ' + getStoreIcon('metacritic')"></i>
         </div>
         <div class="stat-content">
           <span class="stat-value">{{ stats()!.metacritic.count }}</span>
@@ -116,31 +116,31 @@
             class="store-btn store-steam"
             (click)="copyConsoleScript('steam')"
           >
-            <mat-icon>sports_esports</mat-icon> Steam Library
+            <i [class]="'bi ' + getStoreIcon('steam')"></i> Steam Library
           </button>
           <button
             mat-stroked-button
             class="store-btn store-steam"
             (click)="copyConsoleScript('steam-licenses')"
           >
-            <mat-icon>sports_esports</mat-icon> Steam Licenses
+            <i [class]="'bi ' + getStoreIcon('steam')"></i> Steam Licenses
           </button>
           <button
             mat-stroked-button
             class="store-btn store-steam"
             (click)="copyConsoleScript('steam-family')"
           >
-            <mat-icon>sports_esports</mat-icon> Steam Family
+            <i [class]="'bi ' + getStoreIcon('steam')"></i> Steam Family
           </button>
           <button mat-stroked-button class="store-btn store-gog" (click)="copyConsoleScript('gog')">
-            <mat-icon>inventory_2</mat-icon> GOG Script
+            <i [class]="'bi ' + getStoreIcon('gog')"></i> GOG Script
           </button>
           <button
             mat-stroked-button
             class="store-btn store-epic"
             (click)="copyConsoleScript('epic')"
           >
-            <mat-icon>sports_esports</mat-icon> Epic Script
+            <i [class]="'bi ' + getStoreIcon('epic')"></i> Epic Script
           </button>
         </div>
       </div>

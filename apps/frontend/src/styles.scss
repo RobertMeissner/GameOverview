@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
+@use 'bootstrap-icons/font/bootstrap-icons';
 
 // Vibrant custom primary palette: electric violet ramp with hot pink/magenta mid-tones
 $vibrant-primary: map.deep-merge(

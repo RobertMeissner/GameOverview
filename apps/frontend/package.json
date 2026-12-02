@@ -37,6 +37,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/platform-browser-dynamic": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "bootstrap-icons": "^1.13.2",
     "rxjs": "~7.8.2",
     "sass-migrator": "^2.7.0",
     "tslib": "^2.9.1",
