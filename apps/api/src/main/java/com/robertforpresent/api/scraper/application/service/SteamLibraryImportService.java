@@ -8,6 +8,7 @@ import com.robertforpresent.api.collection.domain.model.PersonalizedGame;
 import com.robertforpresent.api.collection.domain.repository.CollectionRepository;
 import com.robertforpresent.api.scraper.domain.port.SteamLibraryPort;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -71,11 +72,20 @@ public class SteamLibraryImportService {
         int failed = 0;
         List<String> errors = new ArrayList<>();
 
+        // Load the gamer's collection once instead of per game (was O(N^2) queries)
+        Map<UUID, PersonalizedGame> personalizedByCanonical =
+                collectionRepository.findByGamerId(gamerId).stream()
+                        .collect(
+                                Collectors.toMap(
+                                        PersonalizedGame::getCanonicalGameId,
+                                        pg -> pg,
+                                        (a, b) -> a));
+
         logger.info("Processing {} games from Steam library", games.size());
 
         for (SteamLibraryPort.OwnedGame game : games) {
             try {
-                boolean isNew = importGame(game, gamerId);
+                boolean isNew = importGame(game, gamerId, personalizedByCanonical);
                 if (isNew) {
                     created++;
                 } else {
@@ -108,7 +118,10 @@ public class SteamLibraryImportService {
      * @param gamerId The gamer ID to associate the game with
      * @return true if game was newly created, false if updated
      */
-    private boolean importGame(SteamLibraryPort.OwnedGame steamGame, UUID gamerId) {
+    private boolean importGame(
+            SteamLibraryPort.OwnedGame steamGame,
+            UUID gamerId,
+            Map<UUID, PersonalizedGame> personalizedByCanonical) {
         int appId = steamGame.appId();
         String gameName = steamGame.name();
         int playtimeMinutes = steamGame.playtimeMinutes();
@@ -154,13 +167,8 @@ public class SteamLibraryImportService {
         }
 
         // Create or update personalized game with playtime
-        List<PersonalizedGame> existingPersonalizedGames =
-                collectionRepository.findByGamerId(gamerId);
-        CanonicalGame finalCanonicalGame = canonicalGame;
         Optional<PersonalizedGame> existingPersonalized =
-                existingPersonalizedGames.stream()
-                        .filter(pg -> pg.getCanonicalGameId().equals(finalCanonicalGame.getId()))
-                        .findFirst();
+                Optional.ofNullable(personalizedByCanonical.get(canonicalGame.getId()));
 
         PersonalizedGame personalizedGame;
         if (existingPersonalized.isPresent()) {
@@ -182,6 +190,7 @@ public class SteamLibraryImportService {
         }
 
         collectionRepository.save(personalizedGame);
+        personalizedByCanonical.put(canonicalGame.getId(), personalizedGame);
 
         return isNewGame;
     }
