@@ -28,7 +28,7 @@ jobs:
           SHA="${{ github.event.pull_request.head.sha }}"
           RUN=""
           for i in $(seq 1 30); do
-            RUN=$(gh run list --workflow=test-pr.yml --sha "$SHA" --json databaseId -q '.[0].databaseId' 2>/dev/null || true)
+            RUN=$(gh run list --workflow=test-pr.yml --commit "$SHA" --json databaseId -q '.[0].databaseId' 2>/dev/null || true)
             [ -n "$RUN" ] && break
             sleep 10
           done
