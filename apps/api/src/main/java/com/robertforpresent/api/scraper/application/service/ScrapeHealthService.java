@@ -1,3 +1,4 @@
+/* (C)2027 */
 package com.robertforpresent.api.scraper.application.service;
 
 import com.robertforpresent.api.catalog.domain.model.CanonicalGame;
@@ -12,11 +13,6 @@ import com.robertforpresent.api.scraper.application.dto.ScrapeHealthReport.Thumb
 import com.robertforpresent.api.scraper.domain.model.ScrapedGameInfo;
 import com.robertforpresent.api.scraper.domain.port.CatalogLookup;
 import com.robertforpresent.api.scraper.domain.port.GameInfoProvider;
-import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -26,6 +22,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 /**
  * Runs a live health check of the scraping pipeline against a configurable set of reference games
@@ -38,7 +38,8 @@ import java.util.Optional;
 public class ScrapeHealthService {
 
     private static final String USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
+                    + " Chrome/120.0.0.0 Safari/537.36";
 
     private final GameInfoProvider gameInfoProvider;
     private final List<GameEnrichmentProvider> enrichmentProviders;
@@ -51,7 +52,8 @@ public class ScrapeHealthService {
             List<GameEnrichmentProvider> enrichmentProviders,
             CatalogLookup catalogLookup,
             HttpClient httpClient,
-            @Value("${scraper.reference-games:Elden Ring,Hades,Stardew Valley}") List<String> referenceGames) {
+            @Value("${scraper.reference-games:Elden Ring,Hades,Stardew Valley}")
+                    List<String> referenceGames) {
         this.gameInfoProvider = gameInfoProvider;
         this.enrichmentProviders = enrichmentProviders;
         this.catalogLookup = catalogLookup;
@@ -64,7 +66,9 @@ public class ScrapeHealthService {
      */
     public ScrapeHealthReport check() {
         List<ProviderStatus> providers = new ArrayList<>();
-        providers.add(new ProviderStatus(gameInfoProvider.getProviderName(), gameInfoProvider.isEnabled()));
+        providers.add(
+                new ProviderStatus(
+                        gameInfoProvider.getProviderName(), gameInfoProvider.isEnabled()));
         for (GameEnrichmentProvider provider : enrichmentProviders) {
             providers.add(new ProviderStatus(provider.getProviderName(), provider.isEnabled()));
         }
@@ -78,14 +82,17 @@ public class ScrapeHealthService {
         }
 
         int failed = (int) checks.stream().filter(c -> !c.ok()).count();
-        return new ScrapeHealthReport(Instant.now(), providers, checks, checks.size() - failed, failed);
+        return new ScrapeHealthReport(
+                Instant.now(), providers, checks, checks.size() - failed, failed);
     }
 
     private ReferenceGameCheck checkGame(String query) {
-        Optional<ScrapedGameInfo> found = gameInfoProvider.searchGames(query, 1).stream().findFirst();
+        Optional<ScrapedGameInfo> found =
+                gameInfoProvider.searchGames(query, 1).stream().findFirst();
         if (found.isEmpty()) {
             log.warn("Health check: no catalog result for reference game '{}'", query);
-            return new ReferenceGameCheck(query, false, null, null, null, false, List.of(), null, false);
+            return new ReferenceGameCheck(
+                    query, false, null, null, null, false, List.of(), null, false);
         }
 
         ScrapedGameInfo info = found.get();
@@ -99,20 +106,44 @@ public class ScrapeHealthService {
             }
             try {
                 GameEnrichmentProvider.EnrichmentResult result = provider.enrichGame(probe);
-                providerChecks.add(new ProviderCheck(provider.getProviderName(), true, result.enriched(), result.message()));
+                providerChecks.add(
+                        new ProviderCheck(
+                                provider.getProviderName(),
+                                true,
+                                result.enriched(),
+                                result.message()));
             } catch (Exception e) {
-                log.warn("Health check: provider {} failed for '{}'", provider.getProviderName(), query, e);
-                providerChecks.add(new ProviderCheck(provider.getProviderName(), false, false,
-                        e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+                log.warn(
+                        "Health check: provider {} failed for '{}'",
+                        provider.getProviderName(),
+                        query,
+                        e);
+                providerChecks.add(
+                        new ProviderCheck(
+                                provider.getProviderName(),
+                                false,
+                                false,
+                                e.getMessage() != null
+                                        ? e.getMessage()
+                                        : e.getClass().getSimpleName()));
             }
         }
 
         ThumbnailCheck thumbnail = checkThumbnail(info.coverUrl());
 
-        boolean ok = providerChecks.stream().allMatch(ProviderCheck::ok)
-                && (thumbnail == null || thumbnail.ok());
-        return new ReferenceGameCheck(query, true, info.externalId(), info.name(), info.rating(),
-                inCatalog, providerChecks, thumbnail, ok);
+        boolean ok =
+                providerChecks.stream().allMatch(ProviderCheck::ok)
+                        && (thumbnail == null || thumbnail.ok());
+        return new ReferenceGameCheck(
+                query,
+                true,
+                info.externalId(),
+                info.name(),
+                info.rating(),
+                inCatalog,
+                providerChecks,
+                thumbnail,
+                ok);
     }
 
     /**
@@ -120,9 +151,10 @@ public class ScrapeHealthService {
      * without touching the database.
      */
     private CanonicalGame toProbeGame(ScrapedGameInfo info) {
-        CanonicalGame.Builder builder = new CanonicalGame.Builder(info.name())
-                .setThumbnailUrl(info.coverUrl())
-                .setGenres(info.genres());
+        CanonicalGame.Builder builder =
+                new CanonicalGame.Builder(info.name())
+                        .setThumbnailUrl(info.coverUrl())
+                        .setGenres(info.genres());
         if ("igdb".equals(info.source())) {
             builder.setIgdbId(info.externalId())
                     .setIgdbSlug(info.slug())
@@ -132,7 +164,8 @@ public class ScrapeHealthService {
                 .flatMap(ScrapedGameInfo.StoreLink::storeIdAsInt)
                 .ifPresent(appId -> builder.setSteamData(new SteamGameData(appId, info.name())));
         info.storeLink("GOG")
-                .ifPresent(link -> builder.setGogData(new GogGameData(null, info.name(), link.url())));
+                .ifPresent(
+                        link -> builder.setGogData(new GogGameData(null, info.name(), link.url())));
         return builder.build();
     }
 
@@ -145,13 +178,15 @@ public class ScrapeHealthService {
         }
         try {
             String url = coverUrl.startsWith("//") ? "https:" + coverUrl : coverUrl;
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(15))
-                    .header("User-Agent", USER_AGENT)
-                    .GET()
-                    .build();
-            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            HttpRequest request =
+                    HttpRequest.newBuilder()
+                            .uri(URI.create(url))
+                            .timeout(Duration.ofSeconds(15))
+                            .header("User-Agent", USER_AGENT)
+                            .GET()
+                            .build();
+            HttpResponse<Void> response =
+                    httpClient.send(request, HttpResponse.BodyHandlers.discarding());
             boolean ok = response.statusCode() == 200;
             return new ThumbnailCheck(true, response.statusCode(), ok);
         } catch (Exception e) {
