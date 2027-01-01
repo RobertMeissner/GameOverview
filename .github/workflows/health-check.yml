@@ -45,6 +45,7 @@ jobs:
 
       - name: Start API in background
         run: |
+          mkdir -p data
           java -jar target/api-0.0.1-SNAPSHOT.jar > /tmp/api.log 2>&1 &
           echo "API_PID=$!" >> "$GITHUB_ENV"
 
