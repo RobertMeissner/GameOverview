@@ -34,6 +34,9 @@ class ScrapeHealthServiceTest {
     private GameEnrichmentProvider enrichmentProvider;
 
     @Mock
+    private GameEnrichmentProvider disabledEnrichmentProvider;
+
+    @Mock
     private CatalogLookup catalogLookup;
 
     @Mock
@@ -119,6 +122,37 @@ class ScrapeHealthServiceTest {
         assertFalse(game.ok());
         assertTrue(game.providerChecks().isEmpty());
         assertNull(game.thumbnail());
+    }
+
+    @Test
+    @DisplayName("ignores disabled providers when calculating health")
+    void ignoresDisabledProviders() throws Exception {
+        service = new ScrapeHealthService(gameInfoProvider,
+                List.of(enrichmentProvider, disabledEnrichmentProvider), catalogLookup, httpClient,
+                List.of("Hades"));
+        when(gameInfoProvider.getProviderName()).thenReturn("igdb");
+        when(gameInfoProvider.isEnabled()).thenReturn(true);
+        when(gameInfoProvider.searchGames("Hades", 1)).thenReturn(List.of(hades()));
+        when(catalogLookup.findMatch(any())).thenReturn(Optional.empty());
+        when(enrichmentProvider.getProviderName()).thenReturn("hltb");
+        when(enrichmentProvider.isEnabled()).thenReturn(true);
+        when(enrichmentProvider.enrichGame(any())).thenReturn(
+                GameEnrichmentProvider.EnrichmentResult.success(new CanonicalGame.Builder("Hades").build(), "ok"));
+        when(disabledEnrichmentProvider.getProviderName()).thenReturn("epic");
+        when(disabledEnrichmentProvider.isEnabled()).thenReturn(false);
+        doReturn(httpResponse).when(httpClient).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+        when(httpResponse.statusCode()).thenReturn(200);
+
+        ScrapeHealthReport report = service.check();
+
+        assertTrue(report.overallOk());
+        assertEquals(3, report.providers().size());
+        assertFalse(report.providers().get(2).enabled());
+        ScrapeHealthReport.ReferenceGameCheck game = report.referenceGames().get(0);
+        assertTrue(game.ok());
+        assertEquals(1, game.providerChecks().size());
+        assertEquals("hltb", game.providerChecks().get(0).provider());
+        verify(disabledEnrichmentProvider, never()).enrichGame(any());
     }
 
     @Test

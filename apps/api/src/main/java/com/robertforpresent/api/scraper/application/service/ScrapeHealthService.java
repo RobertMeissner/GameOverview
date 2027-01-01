@@ -95,7 +95,6 @@ public class ScrapeHealthService {
         List<ProviderCheck> providerChecks = new ArrayList<>();
         for (GameEnrichmentProvider provider : enrichmentProviders) {
             if (!provider.isEnabled()) {
-                providerChecks.add(new ProviderCheck(provider.getProviderName(), false, false, "disabled"));
                 continue;
             }
             try {
