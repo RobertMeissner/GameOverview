@@ -67,8 +67,14 @@ jobs:
         run: |
           curl -fsS http://localhost:8080/scraper/health -o /tmp/health.json
           cat /tmp/health.json | jq .
-          echo "FAILED_COUNT=$(jq -r '.failedCount' /tmp/health.json)" >> "$GITHUB_ENV"
-          echo "OK_COUNT=$(jq -r '.okCount' /tmp/health.json)" >> "$GITHUB_ENV"
+          FAILED_COUNT=$(jq -r '.failedCount' /tmp/health.json)
+          OK_COUNT=$(jq -r '.okCount' /tmp/health.json)
+          echo "FAILED_COUNT=$FAILED_COUNT" >> "$GITHUB_ENV"
+          echo "OK_COUNT=$OK_COUNT" >> "$GITHUB_ENV"
+          if [ "$FAILED_COUNT" -ne 0 ]; then
+            echo "::error::$FAILED_COUNT reference games failed"
+            exit 1
+          fi
 
       - name: Stop API
         if: always()
